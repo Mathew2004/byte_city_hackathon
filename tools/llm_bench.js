@@ -3,9 +3,13 @@
 // Prints every text whose translation differs from its label, then accuracy and latency.
 import { isDeepStrictEqual } from 'node:util';
 import { createCompiler } from '../src/compiler/index.js';
-import { CORPUS, canonical } from '../tests/rule_corpus.js';
+import { CORPUS as OURS, canonical } from '../tests/rule_corpus.js';
+import { BLIND } from '../tests/rule_corpus_blind.js';
 
 const parallel = Number(process.argv[2]) || 8;
+// Third argument: "blind" (written only from the PDFs), "ours", or "all" (default).
+const which = process.argv[3] || 'all';
+const CORPUS = which === 'blind' ? BLIND : which === 'ours' ? OURS : [...OURS, ...BLIND];
 const logs = [];
 const compiler = createCompiler({ env: process.env, log: (m) => logs.push(m) });
 if (!compiler.llmEnabled) {
@@ -32,7 +36,7 @@ let quickExact = 0;
 for (const { item, got, quick } of results) {
   if (quick && same(quick, item.expected)) quickExact += 1;
   if (got && same(got, item.expected)) { exact += 1; continue; }
-  console.log(`\nMISMATCH: ${item.text}\n  expected ${JSON.stringify(item.expected)}\n  got      ${JSON.stringify(got)}`);
+  console.log(`\nMISMATCH #${CORPUS.indexOf(item)}: ${item.text}\n  expected ${JSON.stringify(item.expected)}\n  got      ${JSON.stringify(got)}`);
 }
 const times = results.map((r) => r.ms).sort((a, b) => a - b);
 const pct = (p) => Math.round(times[Math.min(times.length - 1, Math.floor(times.length * p))]);

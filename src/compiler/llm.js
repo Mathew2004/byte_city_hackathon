@@ -91,7 +91,7 @@ export function createLlm({ env = process.env, log = () => {}, fetchImpl = fetch
   const routes = pickRoutes(env);
   const timeoutMs = positive(env.LLM_TIMEOUT_MS, 5000);
   const maxTokens = positive(env.LLM_MAX_TOKENS, 1024);
-  const limit = positive(env.LLM_MAX_CONCURRENCY, 24);
+  const limit = positive(env.LLM_MAX_CONCURRENCY, 64);
   const effort = env.LLM_EFFORT?.trim() || 'low';
   const version = env.ANTHROPIC_VERSION?.trim() || '2026-10-21';
   const plainOnly = new Set(); // provider:model pairs that rejected the tuned body with a 400

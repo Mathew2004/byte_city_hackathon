@@ -8,8 +8,8 @@ import { validate, parseTs } from './validation.js';
 import { runRules, sortRules, factsOf } from './rules.js';
 import { factReader, isEchoed } from './facts.js';
 
-const COMPILE_BUDGET_MS = 6000; // answer a ruleset event at most this long after it arrived
-const RULES_WAIT_MS = 5500; // a money event waits at most this long for a ruleset still compiling
+const COMPILE_BUDGET_MS = 5500; // answer a ruleset event at most this long after it arrived
+const RULES_WAIT_MS = 5000; // a money event waits at most this long for a ruleset still compiling
 const SESSION_TTL_MS = 60 * 60 * 1000; // forget a night after an hour without requests
 
 const err = (status, code) => ({ status, body: { error: code } });
