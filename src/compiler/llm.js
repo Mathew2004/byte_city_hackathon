@@ -59,10 +59,21 @@ const PROVIDERS = {
   },
 };
 
+// Finds an API key under its standard name. An OpenRouter key stored under another name is
+// recognised by its own prefix (sk-or-). Nothing else is guessed: a wrong guess would send an
+// unrelated secret to a provider.
+function findKey(env, name, prefix) {
+  const clean = (v) => (typeof v === 'string' ? v.trim().replace(/^["']|["']$/g, '') : '');
+  if (clean(env[name])) return clean(env[name]);
+  if (!prefix) return undefined;
+  const hit = Object.values(env).map(clean).find((v) => v.startsWith(prefix));
+  return hit || undefined;
+}
+
 // Which provider and model serve the primary and the backup call. null = no key configured.
 export function pickRoutes(env) {
-  const anthropic = env.ANTHROPIC_API_KEY?.trim();
-  const openrouter = env.OPENROUTER_API_KEY?.trim();
+  const anthropic = findKey(env, 'ANTHROPIC_API_KEY', null);
+  const openrouter = findKey(env, 'OPENROUTER_API_KEY', 'sk-or-');
   if (!anthropic && !openrouter) return null;
   const route = (provider, key, envModel, fallbackModel) => ({ provider, key, model: envModel?.trim() || fallbackModel });
   const primary = anthropic
