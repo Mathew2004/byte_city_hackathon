@@ -270,3 +270,57 @@ test('nights are isolated', async () => {
   assert.equal(ra.body.balance_after, 99900);
   assert.equal(rb.body.balance_after, 30000);
 });
+
+test('a slow compile: events queue behind the ruleset event, late results are swapped in', async () => {
+  const HOLD_ALL = rule(leaf('event.amount', 'gte', 1), 'HOLD', 'MULE_ACTIVITY', { stop: true });
+  const delays = { '@fast': 100, '@slow': 700 };
+  const compiler = { compile: (text) => ({ quick: null, final: new Promise((r) => { setTimeout(() => r(HOLD_ALL), delays[text]); }) }) };
+  const engine = createEngine({ compiler, compileBudgetMs: 300, rulesWaitMs: 300 });
+  const n = night({ rules: [{ text: '@fast' }] });
+  // SESSION_START waits for the 100 ms compile, so the very next event already sees the rule.
+  const t0 = performance.now();
+  await send(engine, n.start());
+  assert.ok(performance.now() - t0 >= 90);
+  assert.equal((await send(engine, n.transfer(2, 1, 10))).body.decision, 'HOLD');
+
+  // RULES_UPDATE with a 700 ms compile and a 300 ms budget: it is ACKed at ~300 ms without the
+  // rule; the transfer sent with it waits its turn, then uses the default; a later one gets the rule.
+  const t1 = performance.now();
+  const [upd, early] = await Promise.all([
+    send(engine, n.env(3, 'RULES_UPDATE', 2, { rules: n.ruleset([{ id: 'S', text: '@slow' }]) })),
+    send(engine, n.transfer(4, 3, 10)),
+  ]);
+  const took = performance.now() - t1;
+  assert.ok(took >= 280 && took < 650, `took ${took}`);
+  assert.deepEqual(upd.body, ACK);
+  assert.deepEqual([early.body.decision, early.body.matched_rules], ['APPROVE', []]);
+  await new Promise((r) => { setTimeout(r, 500); });
+  const late = await send(engine, n.transfer(5, 4, 10));
+  assert.deepEqual([late.body.decision, late.body.matched_rules], ['HOLD', ['S']]);
+  // The duplicate of the early transfer still gets its first answer.
+  assert.deepEqual(await send(engine, n.transfer(4, 3, 10)), early);
+});
+
+test('default decision, lost rules update, verdict edge cases', async () => {
+  const engine = engineWith({ '@big': rule(leaf('event.amount', 'gte', 1000), 'DECLINE', 'NONE', { freeze: true }) });
+  const n = night({ rules: [], def: { decision: 'HOLD', reason: 'DORMANT_REACTIVATION' }, capacity: 1 });
+  await send(engine, n.start());
+  // No rules at all: the default applies, with its own reason, and uses hold capacity.
+  let r = await send(engine, n.transfer(2, 1, 100));
+  assert.deepEqual([r.body.decision, r.body.reason_codes, r.body.matched_rules, r.body.facts], ['HOLD', ['DORMANT_REACTIVATION'], [], {}]);
+  r = await send(engine, n.transfer(3, 2, 100));
+  assert.deepEqual([r.body.decision, r.body.reason_codes], ['APPROVE', ['HOLD_CAPACITY_EXCEEDED']]);
+  // seq 4 (a RULES_UPDATE) is lost: seq 5 waits, then still runs under the old ruleset.
+  r = await send(engine, n.transfer(5, 4, 5000));
+  assert.deepEqual([r.body.decision, r.body.reason_codes], ['APPROVE', ['HOLD_CAPACITY_EXCEEDED']]);
+  assert.equal((await send(engine, n.env(4, 'RULES_UPDATE', 3, { rules: n.ruleset([{ text: '@big' }]) }))).body.error, 'STALE_SEQ');
+  // A verdict about a given-up seq, about itself, and about a non-money event: no effect.
+  for (const [seq, ref] of [[6, 4], [7, 7], [8, 1]]) {
+    assert.deepEqual((await send(engine, n.env(seq, 'ANALYST_VERDICT', seq, { ref_seq: ref, verdict: 'FRAUD' }))).body, ACK);
+  }
+  // Exactly the available balance can be spent; one Taka more cannot.
+  r = await send(engine, n.transfer(9, 9, 94801));
+  assert.deepEqual([r.body.decision, r.body.reason_codes, r.body.balance_after], ['DECLINE', ['INSUFFICIENT_FUNDS'], 94800]);
+  r = await send(engine, n.transfer(10, 10, 94800));
+  assert.deepEqual([r.body.decision, r.body.balance_after], ['APPROVE', 0]);
+});

@@ -23,7 +23,10 @@ function canonical(v) {
   return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(',')}}`;
 }
 
-export function createEngine({ compiler, log = () => {}, now = () => performance.now() }) {
+export function createEngine({
+  compiler, log = () => {}, now = () => performance.now(),
+  compileBudgetMs = COMPILE_BUDGET_MS, rulesWaitMs = RULES_WAIT_MS,
+}) {
   const sessions = new Map();
 
   // ---- rulesets -------------------------------------------------------------------------
@@ -150,7 +153,7 @@ export function createEngine({ compiler, log = () => {}, now = () => performance
     if (ev.type === 'SESSION_START' || ev.type === 'RULES_UPDATE') {
       // Compiling started when the request arrived; wait for it, but never past the budget.
       const ruleset = rec.ruleset || buildRuleset(ev.type === 'SESSION_START' ? ev.config.rules : ev.rules);
-      await Promise.race([ruleset.ready, sleep(rec.arrival + COMPILE_BUDGET_MS - now())]);
+      await Promise.race([ruleset.ready, sleep(rec.arrival + compileBudgetMs - now())]);
       s.ruleset = ruleset;
       response = ack();
     } else if (ev.type === 'ANALYST_VERDICT') {
@@ -202,7 +205,7 @@ export function createEngine({ compiler, log = () => {}, now = () => performance
 
     // Step 4: the rule engine. If the live ruleset is still compiling, give it a little time.
     if (!s.ruleset.done) {
-      await Promise.race([s.ruleset.ready, sleep(rec.arrival + RULES_WAIT_MS - now())]);
+      await Promise.race([s.ruleset.ready, sleep(rec.arrival + rulesWaitMs - now())]);
     }
     const ruleset = s.ruleset;
     const hourKey = ev.ts.slice(0, 13); // "YYYY-MM-DDTHH", the Dhaka clock hour
