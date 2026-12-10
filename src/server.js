@@ -66,7 +66,7 @@ export function createServer({ engine }) {
 }
 
 // Start only when run directly (tests import createServer instead).
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.main ?? (import.meta.url === `file://${process.argv[1]}`)) {
   // All nights live in this process's memory, so it must keep running whatever happens.
   process.on('uncaughtException', (e) => log('error', 'uncaught exception', { error: e && e.stack }));
   process.on('unhandledRejection', (e) => log('error', 'unhandled rejection', { error: e && (e.stack || String(e)) }));
