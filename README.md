@@ -33,6 +33,20 @@ node tools/replay.js http://127.0.0.1:3000 problem_set/Night_Watch_Night_0.json
 ```
 
 Docker: `docker build -t night-watch . && docker run -p 3000:3000 night-watch`.
+
+## Testing
+
+| Command | What it checks |
+|---|---|
+| `npm test` | 39 tests: validation codes, ordering and gap timeout, duplicates, ledger, holds, verdicts, freezes, every feature at its window edges, operators, HTTP layer, compiler post-checks, built-in parser |
+| `node tools/replay.js <url> problem_set/Night_Watch_Night_0.json [session-id]` | Replays a night file over HTTP and compares every graded field |
+| `node tools/smoke.js <url> [nights]` | Several nights at once: 30-request bursts, duplicates, payload mismatch, lost event and late copy, bad requests |
+| `node --env-file=.env tools/llm_bench.js [parallel] [blind\|ours\|all]` | Rule compiler accuracy and latency on 125 labelled rule texts (71 written blind from the PDFs) |
+| `node tools/stress_llm.js <url> [nights] [rules]` | Many nights starting at once with uncached rule texts; times SESSION_START and the first payment |
+
+Measured on 10 Dec 2026: compiler 71/71 blind and 54/54 own texts exact with the model; built-in
+parser alone 39/71 and 53/54, never a wrong rule; 12 nights × 8 new rules at once answered in
+5.6 s at most.
 Deployment rules and environment variables are in [DEPLOY.md](DEPLOY.md).
 
 ## Tech stack
