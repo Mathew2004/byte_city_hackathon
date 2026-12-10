@@ -86,6 +86,8 @@ https://byte-city.shirshen.me with the LLM compiler enabled.
 
 ## Running the tests yourself
 
+Step-by-step instructions are in [running-tests.md](running-tests.md). In short:
+
 ```bash
 npm test                                                   # unit tests, ~10 s
 npm run test:scenarios                                     # 20 nights + Night 0, local server, ~15 s
