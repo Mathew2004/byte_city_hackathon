@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Migration files are consistent (drizzle-kit)
+        run: npm run db:check
+      - name: Schema and migrations are in sync (no ungenerated changes)
+        run: |
+          npm run db:generate
+          git diff --exit-code drizzle/
+          test -z "$(git status --porcelain drizzle/)"
+      - name: Unit tests with 100% coverage
+        run: npm run coverage
+      - name: Integration tests against Postgres
+        run: npm run test:integration
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start Postgres, migrations and API
+        run: docker compose up -d --build api
+      - name: API answers /health through the published port
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8080/health && exit 0
+            sleep 2
+          done
+          exit 1
+      - name: Migration job exited 0
+        run: test "$(docker compose ps -a migrate --format '{{.ExitCode}}')" = "0"
+      - name: Image healthcheck reports healthy
+        run: |
+          for i in $(seq 1 20); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q api)")" = healthy ] && exit 0
+            sleep 3
+          done
+          exit 1
+      - name: Migrations are idempotent on redeploy
+        run: docker compose run --rm migrate
+      - name: Stops cleanly and quickly on SIGTERM
+        run: |
+          start=$(date +%s)
+          docker compose stop api
+          test $(( $(date +%s) - start )) -lt 5
+          test "$(docker compose ps -a api --format '{{.ExitCode}}')" = "0"
+      - name: Image size
+        run: docker image ls byte-city-api:local
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs
