@@ -347,6 +347,20 @@ test('duplicates may carry another received_at; other changes are a mismatch', a
   assert.equal((await send(engine, { ...n.transfer(2, 1, 100), memo: null })).body.error, 'PAYLOAD_MISMATCH');
 });
 
+test('an unlisted field nested too deep for the compare is still a normal event', async () => {
+  const engine = engineWith();
+  const n = night();
+  await send(engine, n.start());
+  const deep = '{"a":'.repeat(100000) + '1' + '}'.repeat(100000);
+  const raw = JSON.stringify(n.transfer(2, 1, 100)).slice(0, -1) + `,"extra":${deep}}`;
+  const first = await engine.decide(raw);
+  assert.equal(first.status, 200);
+  assert.equal(first.body.decision, 'APPROVE');
+  assert.equal(first.body.balance_after, 99900);
+  assert.deepEqual(await engine.decide(raw), first); // the same copy again is a duplicate
+  assert.equal((await send(engine, n.transfer(2, 1, 100))).body.error, 'PAYLOAD_MISMATCH');
+});
+
 test('internal transfers, frozen receivers, and confirmed-fraud payees', async () => {
   const table = {
     '@freeze-big': rule(leaf('event.amount', 'gte', 50000), 'DECLINE', 'MULE_ACTIVITY', { freeze: true, stop: true }),

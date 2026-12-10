@@ -1,12 +1,6 @@
 // Deterministic checks between the model's answer and the engine. Pure functions, no I/O.
 import { KNOWN_FACTS, FEATURE_WINDOWS } from '../keywords.js';
-
-// outcome.js is written in parallel; if it is missing or broken, the model's own outcome is used.
-let parseOutcome = () => null;
-try {
-  const m = await import('./outcome.js');
-  if (typeof m.parseOutcome === 'function') parseOutcome = m.parseOutcome;
-} catch { /* keep the stub */ }
+import { parseOutcome } from './outcome.js';
 
 const OPS = new Set(['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'in', 'not_in', 'contains_any', 'is_missing']);
 const LIST_OPS = new Set(['in', 'not_in', 'contains_any']);

@@ -2,13 +2,7 @@
 // LLM translation when an LLM is configured and answers, otherwise `quick`.
 import { createLlm } from './llm.js';
 import { check, maskQuotes } from './postcheck.js';
-
-// heuristic.js is written in parallel; if it is missing or broken, `quick` is always null.
-let parseRuleText = () => null;
-try {
-  const m = await import('./heuristic.js');
-  if (typeof m.parseRuleText === 'function') parseRuleText = m.parseRuleText;
-} catch { /* keep the stub */ }
+import { parseRuleText } from './heuristic.js';
 
 const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms).unref?.(); });
 
