@@ -658,8 +658,9 @@ These are **not** specified in the visible text. Each has a decision, implemente
 2. **When the gap timer starts.** **Decision:** a missing seq is given up once any later event of
    that night has waited `gap_timeout_ms` in our buffer; the waiting events are then processed in
    order and answered. Several consecutive missing seqs are given up together.
-3. **"Same payload" for duplicates.** **Decision:** the whole request body, compared as JSON
-   (key order ignored). Any differing field, `received_at` included, is `PAYLOAD_MISMATCH`.
+3. **"Same payload" for duplicates.** **Decision:** the request body compared as JSON (key order
+   ignored), **without `received_at`**: it is when the bank received that copy, so a re-delivery
+   of the same event may carry another one. Any other differing field is `PAYLOAD_MISMATCH`.
 4. **A seq that was given up** gets no response (no request), is not in history, and a later copy
    gets 409 `STALE_SEQ`.
 5. **Error precedence.** **Decision:** envelope present → `UNKNOWN_TYPE` → field checks →

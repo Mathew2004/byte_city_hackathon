@@ -304,7 +304,10 @@ export function createEngine({
     }
     s.lastActive = Date.now();
 
-    const canon = canonical(ev);
+    // A duplicate is "the same event": received_at is when the bank happened to receive this
+    // copy, so a re-delivery may carry a different one. It is not part of the comparison.
+    const { received_at: _receivedAt, ...payload } = ev;
+    const canon = canonical(payload);
     const known = s.records.get(ev.seq);
     if (known) {
       if (known.canon !== canon) return err(409, 'PAYLOAD_MISMATCH');

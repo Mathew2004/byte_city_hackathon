@@ -324,3 +324,77 @@ test('default decision, lost rules update, verdict edge cases', async () => {
   r = await send(engine, n.transfer(10, 10, 94800));
   assert.deepEqual([r.body.decision, r.body.balance_after], ['APPROVE', 0]);
 });
+
+test('duplicates may carry another received_at; other changes are a mismatch', async () => {
+  const engine = engineWith();
+  const n = night();
+  await send(engine, n.start());
+  const first = await send(engine, n.transfer(2, 1, 100));
+  assert.deepEqual(await send(engine, { ...n.transfer(2, 1, 100), received_at: '2026-12-10T22:09:59+06:00' }), first);
+  assert.equal((await send(engine, { ...n.transfer(2, 1, 100), geo: 'Khulna' })).body.error, 'PAYLOAD_MISMATCH');
+  assert.equal((await send(engine, { ...n.transfer(2, 1, 100), memo: null })).body.error, 'PAYLOAD_MISMATCH');
+});
+
+test('internal transfers, frozen receivers, and confirmed-fraud payees', async () => {
+  const table = {
+    '@freeze-big': rule(leaf('event.amount', 'gte', 50000), 'DECLINE', 'MULE_ACTIVITY', { freeze: true, stop: true }),
+    '@hold-mid': rule(leaf('event.amount', 'gte', 1000), 'HOLD', 'SOCIAL_ENGINEERING_SCAM'),
+  };
+  const engine = engineWith(table);
+  const n = night({
+    rules: [{ text: '@freeze-big' }, { text: '@hold-mid' }],
+    accounts: [
+      { account_id: 'A-1', customer_id: 'C-1', balance: 100000 },
+      { account_id: 'A-2', customer_id: 'C-2', balance: 60000 },
+    ],
+  });
+  await send(engine, n.start());
+  const c2 = cust('C-2');
+  const toA1 = { customer: c2, account_id: 'A-2', rail: 'INTERNAL', counterparty: { account_id: 'A-1', bank: 'Byte City Bank', name: 'One', first_seen: null } };
+  // A-2 sends 55000 to A-1: declined and A-2 frozen.
+  let r = await send(engine, n.transfer(2, 1, 55000, toA1));
+  assert.deepEqual([r.body.decision, r.body.actions, r.body.balance_after], ['DECLINE', [{ type: 'FREEZE', account_id: 'A-2' }], 60000]);
+  // A-1 pays 500 into frozen A-2: approved, and A-2 is still credited.
+  const toA2 = { rail: 'INTERNAL', counterparty: { account_id: 'A-2', bank: 'Byte City Bank', name: 'Two', first_seen: '2026-11-01' } };
+  r = await send(engine, n.transfer(3, 2, 500, toA2));
+  assert.deepEqual([r.body.decision, r.body.balance_after], ['APPROVE', 99500]);
+  // A-1 sends 2000 to A-2: held, A-2 not credited; then FRAUD returns it and marks A-2 as a fraudster.
+  r = await send(engine, n.transfer(4, 3, 2000, toA2));
+  assert.deepEqual([r.body.decision, r.body.balance_after], ['HOLD', 97500]);
+  await send(engine, n.env(5, 'ANALYST_VERDICT', 4, { ref_seq: 4, verdict: 'FRAUD' }));
+  // A-2's own balance is checked through a money-in event: 60000 + 500, the held 2000 never arrived.
+  r = await send(engine, n.env(6, 'REMITTANCE_IN', 5, { customer: c2, account_id: 'A-2', amount: 1, source_country: 'MY' }));
+  assert.deepEqual([r.body.decision, r.body.reason_codes, r.body.balance_after], ['APPROVE', ['NONE'], 60501]);
+  // A-1 got its 2000 back.
+  r = await send(engine, n.transfer(7, 6, 1, { counterparty: { account_id: 'X-5', bank: 'b', name: 'n', first_seen: null } }));
+  assert.equal(r.body.balance_after, 99499);
+  // A FRAUD verdict on an APPROVED transfer (seq 3) also marks its payee; money does not move.
+  const engine2 = engineWith({ '@cf': rule(leaf('counterparty.confirmed_fraud', 'eq', true), 'DECLINE', 'MULE_ACTIVITY', { stop: true }) });
+  const m = night({ rules: [{ text: '@cf' }] });
+  await send(engine2, m.start());
+  r = await send(engine2, m.transfer(2, 1, 100));
+  assert.deepEqual([r.body.decision, r.body.facts], ['APPROVE', { 'counterparty.confirmed_fraud': false }]);
+  await send(engine2, m.env(3, 'ANALYST_VERDICT', 2, { ref_seq: 2, verdict: 'FRAUD' }));
+  r = await send(engine2, m.transfer(4, 3, 100));
+  assert.deepEqual([r.body.decision, r.body.balance_after, r.body.facts], ['DECLINE', 99900, { 'counterparty.confirmed_fraud': true }]);
+  // A LEGIT verdict on the approved transfer changes nothing.
+  await send(engine2, m.env(5, 'ANALYST_VERDICT', 4, { ref_seq: 2, verdict: 'LEGIT' }));
+  r = await send(engine2, m.transfer(6, 5, 100, { counterparty: { account_id: 'X-2', bank: 'b', name: 'n', first_seen: null } }));
+  assert.deepEqual([r.body.decision, r.body.balance_after], ['APPROVE', 99800]);
+});
+
+test('facts: every fact of every enabled rule, also after a stop, null when missing', async () => {
+  const table = {
+    '@stop': rule(leaf('event.amount', 'gte', 1), 'APPROVE', 'NONE', { stop: true }),
+    '@later': rule({ any: [leaf('f.card_max_30m', 'gte', 1), leaf('f.mins_since_login', 'is_missing', null), leaf('undefined.risk', 'gt', 1), leaf('event.memo', 'eq', 'x')] }, 'HOLD', 'NONE'),
+    '@off': rule(leaf('f.out_sum_90m', 'gte', 1), 'HOLD', 'NONE'),
+  };
+  const engine = engineWith(table);
+  const n = night({ rules: [{ text: '@stop' }, { text: '@later' }, { text: '@off', enabled: false }] });
+  await send(engine, n.start());
+  const r = await send(engine, n.transfer(2, 1, 100));
+  assert.deepEqual([r.body.matched_rules, r.body.reason_codes], [['R-1'], ['NONE']]);
+  // card_max_30m: a transfer has no card -> null. mins_since_login: no login yet -> null.
+  // No event.* fields, no undefined names, nothing from the disabled rule.
+  assert.deepEqual(r.body.facts, { 'f.card_max_30m': null, 'f.mins_since_login': null });
+});
