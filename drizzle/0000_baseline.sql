@@ -1,0 +1,2 @@
+-- Baseline: intentionally empty. It creates the migration history so the pipeline
+-- (generate, check, migrate) works before the first table exists. Never edit it.
