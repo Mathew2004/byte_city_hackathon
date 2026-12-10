@@ -186,8 +186,8 @@ Before using a feature keyword, check every component against its row; all must 
 3. the extra filter (failed, successful, amount at least 10000, amount at most 100, payees never paid before), present in both or in neither;
 4. the key: same account, same customer, same card, same device, or same payee account;
 5. the window in minutes: only the listed windows exist (there is no f.out_count_45m, no f.failed_logins_15m);
-6. whether the current event also counts: the text says so explicitly when it does ("including this one", "counting this one too"); if it does not say so, it does not count.
-If any one component differs from every row, use undefined.<name> (for example "undefined.out_count_45m" with "w":45, "undefined.risk_score" with "w":null).
+6. whether the current event also counts. This only decides between two rows that agree on components 1 to 5 (f.payers_60m vs f.senders_to_cp_60m, f.out_sum_30m vs f.out_sum_30m_inc): pick the "ALSO counts" row only when the text says the current event counts too ("including this one", "counting this one too", "this one included"); otherwise pick the "not counted" row. When only one row agrees on components 1 to 5, use that row whatever the text says about the current event.
+If any one of components 1 to 5 differs from every row, use undefined.<name> (for example "undefined.out_count_45m" with "w":45, "undefined.risk_score" with "w":null).
 
 # WORKED EXAMPLES (the desk's own published translations)
 
