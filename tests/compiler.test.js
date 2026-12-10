@@ -126,7 +126,7 @@ test('post-check keeps named types, rejects bad structure, unknown placeholders 
 test('a number that is not in the text is rejected and the backup model answers', async () => {
   const { fetchImpl, calls } = mockFetch((body) => anthropicReply(night0Answer(body.model === 'claude-sonnet-5-5' ? 5000 : 50000)));
   const logs = [];
-  const rule = await createCompiler({ env: ENV, fetchImpl, log: (m) => logs.push(m) }).compile(NIGHT0).final;
+  const rule = await createCompiler({ env: { ...ENV, LLM_MODEL_PRIMARY: 'claude-sonnet-5-5' }, fetchImpl, log: (m) => logs.push(m) }).compile(NIGHT0).final;
   assert.deepEqual(rule, NIGHT0_COMPILED);
   assert.deepEqual(calls.map((c) => c.body.model).sort(), ['claude-haiku-5-5', 'claude-sonnet-5-5']);
   assert.ok(logs.some((m) => /rejected: number 5000 is not in the text/.test(m)));
@@ -199,7 +199,7 @@ test('a slow primary does not hold back a valid backup past the soft deadline', 
     ? anthropicReply(night0Answer())
     : new Promise((_, rejectFetch) => { options.signal.addEventListener('abort', () => rejectFetch(new Error('aborted'))); })));
   const started = Date.now();
-  const rule = await createCompiler({ env: { ...ENV, LLM_SOFT_DEADLINE_MS: '40', LLM_TIMEOUT_MS: '500' }, fetchImpl }).compile(NIGHT0).final;
+  const rule = await createCompiler({ env: { ...ENV, LLM_MODEL_PRIMARY: 'claude-sonnet-5-5', LLM_SOFT_DEADLINE_MS: '40', LLM_TIMEOUT_MS: '500' }, fetchImpl }).compile(NIGHT0).final;
   assert.deepEqual(rule, NIGHT0_COMPILED);
   assert.ok(Date.now() - started < 400);
 });
@@ -220,7 +220,7 @@ test('a 400 switches that model to the plain request body, once', async () => {
 test('provider and model selection from env', async () => {
   assert.equal(pickRoutes({}), null);
   const both = pickRoutes({ ANTHROPIC_API_KEY: 'a', OPENROUTER_API_KEY: 'o' });
-  assert.deepEqual([both.primary.provider, both.primary.model], ['anthropic', 'claude-sonnet-5-5']);
+  assert.deepEqual([both.primary.provider, both.primary.model], ['anthropic', 'claude-haiku-5-5']);
   assert.deepEqual([both.backup.provider, both.backup.model], ['openrouter', 'anthropic/claude-haiku-5.5']);
   const custom = pickRoutes({ ANTHROPIC_API_KEY: 'a', LLM_MODEL_PRIMARY: 'm1', LLM_MODEL_BACKUP: 'm2' });
   assert.deepEqual([custom.primary.model, custom.backup.model, custom.backup.provider], ['m1', 'm2', 'anthropic']);
@@ -228,10 +228,10 @@ test('provider and model selection from env', async () => {
   const { fetchImpl, calls } = mockFetch(() => openrouterReply(night0Answer()));
   const rule = await createCompiler({ env: { OPENROUTER_API_KEY: KEY }, fetchImpl }).compile(NIGHT0).final;
   assert.deepEqual(rule, NIGHT0_COMPILED);
-  const primary = calls.find((c) => c.body.model === 'anthropic/claude-sonnet-5.5');
+  assert.ok(calls.every((c) => c.body.model === 'anthropic/claude-haiku-5.5'));
+  const primary = calls[0];
   assert.equal(primary.url, 'https://openrouter.ai/api/v1/chat/completions');
   assert.equal(primary.options.headers.authorization, `Bearer ${KEY}`);
   assert.equal(primary.body.temperature, 0);
   assert.equal(primary.body.messages[0].role, 'system');
-  assert.ok(calls.some((c) => c.body.model === 'anthropic/claude-haiku-5.5'));
 });

@@ -71,14 +71,17 @@ function findKey(env, name, prefix) {
 }
 
 // Which provider and model serve the primary and the backup call. null = no key configured.
+// Both default to Claude Haiku 5.5 at low effort: on the 125 labelled rule texts it was as exact
+// as Sonnet and costs much less. The backup is a second, independent call that covers a slow or
+// failed primary. Override with LLM_MODEL_PRIMARY / LLM_MODEL_BACKUP.
 export function pickRoutes(env) {
   const anthropic = findKey(env, 'ANTHROPIC_API_KEY', null);
   const openrouter = findKey(env, 'OPENROUTER_API_KEY', 'sk-or-');
   if (!anthropic && !openrouter) return null;
   const route = (provider, key, envModel, fallbackModel) => ({ provider, key, model: envModel?.trim() || fallbackModel });
   const primary = anthropic
-    ? route('anthropic', anthropic, env.LLM_MODEL_PRIMARY, 'claude-sonnet-5-5')
-    : route('openrouter', openrouter, env.LLM_MODEL_PRIMARY, 'anthropic/claude-sonnet-5.5');
+    ? route('anthropic', anthropic, env.LLM_MODEL_PRIMARY, 'claude-haiku-5-5')
+    : route('openrouter', openrouter, env.LLM_MODEL_PRIMARY, 'anthropic/claude-haiku-5.5');
   const backup = openrouter
     ? route('openrouter', openrouter, env.LLM_MODEL_BACKUP, 'anthropic/claude-haiku-5.5')
     : route('anthropic', anthropic, env.LLM_MODEL_BACKUP, 'claude-haiku-5-5');

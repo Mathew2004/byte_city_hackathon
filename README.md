@@ -46,7 +46,7 @@ Docker: `docker build -t night-watch . && docker run -p 3000:3000 night-watch`.
 | `node --env-file=.env tools/llm_bench.js [parallel] [blind\|ours\|all]` | Rule compiler accuracy and latency on 125 labelled rule texts (71 written blind from the PDFs) |
 | `node tools/stress_llm.js <url> [nights] [rules]` | Many nights starting at once with uncached rule texts; times SESSION_START and the first payment |
 
-Measured on 10 Dec 2026: compiler 71/71 blind and 54/54 own texts exact with the model; built-in
+Measured on 10 Dec 2026 with Claude Haiku 5.5: compiler 71/71 blind and 54/54 own texts exact; built-in
 parser alone 39/71 and 53/54, never a wrong rule; 12 nights × 8 new rules at once answered in
 5.6 s at most.
 
@@ -56,8 +56,8 @@ Deployment rules and environment variables are in [DEPLOY.md](DEPLOY.md).
 
 - Node.js 24, standard library only (`node:http`, `node:test`). No framework, no database.
 - Docker (`node:24-alpine`) for deployment.
-- An LLM API at runtime to translate rule texts: Anthropic Claude (Messages API) and/or OpenRouter,
-  called with plain `fetch`.
+- An LLM API at runtime to translate rule texts: Claude Haiku 5.5 at low effort, through
+  OpenRouter or the Anthropic Messages API, called with plain `fetch`.
 
 ## AI tools used
 

@@ -48,7 +48,7 @@ Without Docker: Node 24 and `node src/server.js`. There is no `npm install` step
 | `PORT` | no (default 3000) | Port to listen on. Most hosts set it for you. |
 | `ANTHROPIC_API_KEY` | one of these two | Translates rule texts with Claude (preferred). |
 | `OPENROUTER_API_KEY` | one of these two | Same through OpenRouter. If both are set, this is the backup. |
-| `LLM_MODEL_PRIMARY`, `LLM_MODEL_BACKUP` | no | Override the model names. |
+| `LLM_MODEL_PRIMARY`, `LLM_MODEL_BACKUP` | no | Override the model names. Default: Claude Haiku 5.5 (low effort) for both. |
 | `LLM_TIMEOUT_MS` | no | Per-call timeout for the LLM. |
 | `LOG_LEVEL` | no (default `info`) | `debug`, `info`, `warn`, `error`. |
 
