@@ -1,7 +1,4 @@
-# Allowlist: send only what the Dockerfile copies, so the build context stays tiny and local
-# node_modules, dist, coverage, .env files or problem data can never end up in an image.
+# Allowlist: only what the image needs.
 *
 !package.json
-!package-lock.json
 !src
-!drizzle
