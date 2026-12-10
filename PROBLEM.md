@@ -12,10 +12,11 @@ This file is a faithful, structured summary of the official problem. Sources, in
 The PDFs were checked for hidden content (invisible or white-on-white text, tiny fonts, off-page
 text, hidden layers, annotations, attachments): none was found. Only visible text is used here.
 A third document, *Night Watch Participant Guidelines* (rules of conduct, submission form), is
-mentioned in PS §"About this document" but is **not** in `problem_set/`.
+mentioned in PS §"About this document" but is **not** in `problem_set/`. The general
+`Byte-City-Rulebook.pdf` at the repository root is summarized in [Section 13](#13-rulebook-obligations).
 
-Things the documents do not define are listed in [Section 12](#12-open-questions-not-defined-by-the-documents).
-Do not fill those gaps with guesses presented as facts.
+Things the documents do not define are listed in [Section 12](#12-open-questions-not-defined-by-the-documents-and-the-teams-decisions),
+with the decision the team took for each.
 
 ---
 
@@ -28,7 +29,7 @@ All times Bangladesh Standard Time (UTC+06:00).
 | Thu 10 Dec 2026, 6:00 PM | Statement and Night 0 released, build window opens |
 | **10 Dec 2026, 10:00 PM** | **Submissions lock.** No redeploys or commits after this. |
 | 10 Dec 10:00 PM to 12 Dec 10:00 PM | 48-hour automated evaluation. **The service must stay up the whole time.** |
-| 14 Dec 2026, 10:00 PM | Top 40 finalists announced |
+| **14 Dec 2026, 10:00 PM** | Top 40 finalists announced. The rulebook requires the service to stay **online and unchanged until this moment**. |
 | 1-2 Jan 2027 | Onsite final at RUET |
 
 Submit before 10:00 PM through the form: (1) the base URL of the deployed service, (2) the GitHub
@@ -385,6 +386,26 @@ Three kinds; anything else is missing.
 1. **Event fields** `event.<dotted.path>` of the current event (e.g. `event.amount`,
    `event.customer.segment`, `event.merchant.country`). Absent or `null` → missing; `""` is
    present. Array elements cannot be addressed.
+   Only the event fields listed in the keyword table (RL §2) are facts. A path that is not in
+   this list is **missing**, even if the event carries such a field (unlisted fields "may appear
+   on any event" and must be ignored; a rule may mention, say, a risk score on purpose):
+
+   `event.type`, `event.amount`, `event.account_id`, `event.customer.id`,
+   `event.customer.segment`, `event.customer.age_band`, `event.customer.account_age_days`,
+   `event.customer.last_active_days`, `event.customer.avg_monthly_out`, `event.customer.home_geo`,
+   `event.geo`, `event.device_id`, `event.rail`, `event.memo`, `event.counterparty.account_id`,
+   `event.counterparty.bank`, `event.counterparty.name`, `event.counterparty.first_seen`,
+   `event.agent_id`, `event.card_id`, `event.merchant.id`, `event.merchant.category`,
+   `event.merchant.country`, `event.entry_mode`, `event.biller_category`, `event.source`,
+   `event.source_country`, `event.success`, `event.old_device_id`, `event.new_device_id`,
+   `event.method`, `event.beneficiary.account_id`, `event.beneficiary.bank`,
+   `event.beneficiary.name`, `event.ref_seq`, `event.verdict`.
+
+   Event types are said by their plain names (RL §2): login = `LOGIN`, device change =
+   `DEVICE_CHANGE`, SIM swap = `SIM_SWAP`, password reset = `PASSWORD_RESET`, beneficiary add =
+   `BENEFICIARY_ADD`, transfer = `TRANSFER`, MFS cash-out = `MFS_CASHOUT`, card payment =
+   `CARD_TXN`, bill payment = `BILL_PAY`, salary credit = `SALARY_CREDIT`, incoming remittance =
+   `REMITTANCE_IN`, analyst verdict = `ANALYST_VERDICT`.
 2. **Built-in facts:**
 
 | Keyword | Type | Value |
@@ -513,6 +534,9 @@ decides**. Where they seem to differ, enforce the text exactly, even if it looks
 - Cost: the expected answer is always the ACK, so a 422 fails that event; later answers are graded
   against the correct rules, so a wrong or missing translation costs marks on every event it touches.
 - **Compiling counts toward the 8 s limit of that request.**
+- **Team decision: never answer 422.** Since the ACK is always the expected answer and later
+  events are graded against the correct rules either way, a best-effort compile answered with the
+  ACK is never worse than a 422. A rule that cannot be compiled is skipped.
 
 ## 8. Worked example: Night 0 (P-03)
 
@@ -619,24 +643,46 @@ A deployed HTTPS service whose responses match the expected responses on hidden 
 closely as possible, maximizing the 100 marks and then the Taka saved, plus a GitHub repository
 and an explanation video submitted before **10 Dec 2026, 10:00 PM (UTC+06:00)**.
 
-## 12. Open questions (not defined by the documents)
+## 12. Open questions (not defined by the documents) and the team's decisions
 
-These are **not** specified in the visible text. Decide them deliberately, record the decision in
-`docs/generated/`, and test against Night 0 where possible.
+These are **not** specified in the visible text. Each has a decision, implemented in one place.
 
 1. **Combining several matched rules.** The documents say `matched_rules` lists ids in
    evaluation order and `reason_codes` come "from the matched rules" with order mattering, but do
-   not say how the final `decision` is chosen when several non-stop rules match with different
-   decisions, nor whether `reason_codes` is de-duplicated or excludes `NONE`. Night 0 only has one
-   match.
-2. **When exactly the gap timer starts** (on arrival of a later seq, or of the first request waiting
-   on the gap) and whether waiting requests are answered once the slot is given up.
-3. **What "same payload" means for duplicates** when only `received_at` differs.
-4. **What a response looks like for a seq that was given up** and never arrives (no request, so
-   probably nothing), and how `history` treats it (not processed → not in history).
-5. **Error precedence** when validating (e.g. `UNKNOWN_SESSION` vs `MISSING_FIELD`): each invalid
-   test event has exactly one problem, so precedence should not matter for grading.
-6. **Night 0 meta fields** (`waves.order`, `block`, `path`, `saved_*`, `night_taka`). The
-   deliveries array lists seq 3 before seq 4 while `waves[0].order` is `[4, 3]` and `received_at`
-   shows seq 4 arriving first; the documents do not say which list is the send order.
-7. **Participant Guidelines** document (conduct, submission form) is referenced but not provided.
+   not say how the final `decision` is chosen. Step 6 speaks of "any matched DECLINE rule", so
+   rules with different decisions can match together.
+   **Decision** (`combine` in `src/rules.js`): the strictest matched decision wins
+   (DECLINE > HOLD > APPROVE); `reason_codes` are the reasons of all matched rules in evaluation
+   order, without repeats, and `NONE` is reported only when nothing else remains. No rule matched
+   → the ruleset default.
+2. **When the gap timer starts.** **Decision:** a missing seq is given up once any later event of
+   that night has waited `gap_timeout_ms` in our buffer; the waiting events are then processed in
+   order and answered. Several consecutive missing seqs are given up together.
+3. **"Same payload" for duplicates.** **Decision:** the whole request body, compared as JSON
+   (key order ignored). Any differing field, `received_at` included, is `PAYLOAD_MISMATCH`.
+4. **A seq that was given up** gets no response (no request), is not in history, and a later copy
+   gets 409 `STALE_SEQ`.
+5. **Error precedence.** **Decision:** envelope present → `UNKNOWN_TYPE` → field checks →
+   `UNKNOWN_SESSION` → `UNKNOWN_ACCOUNT` → `PAYLOAD_MISMATCH` / duplicate → `STALE_SEQ`.
+6. **Night 0 meta fields** (`waves.order`, `block`, `path`, `saved_*`, `night_taka`) are not
+   defined. Our replay sends an out-of-order block at once, highest seq first.
+7. **A verdict whose `ref_seq` is unknown or in the future** has no effect at all (it cannot mark
+   a payee either, because the transfer is not known).
+8. **A duplicate `SESSION_START`** is answered from the stored ACK and does not reset the night.
+
+## 13. Rulebook obligations
+
+From `Byte-City-Rulebook.pdf` (§3.1, §4.1, §6.2):
+
+- A new GitHub repository created after the problem is revealed, with regular commits. It is
+  made public, or shared with the organisers, **after** the deadline; the problem and solution
+  must not be shared with other teams during the round.
+- **All code is written during the event.** Pre-written project code is not accepted; code may be
+  reviewed for originality, and a team may be called for a walkthrough.
+- Submit the public HTTPS base URL (no localhost, no expiring tunnel), the repository link and
+  **the commit hash of the deployed version**, plus the explanation video.
+- README covers setup, tech stack, **AI tools used**, and credits every library, API and model.
+- The API stays **online and unchanged until 14 Dec 2026, 10:00 PM**. Down during evaluation →
+  zero on the remaining tests; changing the deployment after the deadline → score zero.
+- No hard-coded or faked outputs. Every member must be able to explain the submitted code.
+- Ties: more hidden tests passed, then the earlier submission.

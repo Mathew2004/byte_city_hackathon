@@ -1,75 +1,58 @@
-# byte-city API: Night Watch
+# Night Watch
 
-Service for the BYTE CITY AI Hackathon problem *Night Watch* (see [PROBLEM.md](PROBLEM.md) and the
-official sources in `problem_set/`). Built on a production-ready Node.js template; today it serves:
+Real-time fraud rule engine for the BYTE CITY AI Hackathon (RUET CSE Fest 2K27), Mission 01.
+The problem is summarized in [PROBLEM.md](PROBLEM.md); the official documents are in `problem_set/`.
 
 ```
-GET /health  ->  200 {"status":"ok"}
+GET  /health  ->  200 {"status":"ok"}
+POST /decide  ->  one event in, one decision out
 ```
 
-Stack: Node.js 24, Express 5, PostgreSQL 18 + Drizzle (migrations), Vitest, esbuild, Docker.
-Rules for contributors and coding agents are in [AGENTS.md](AGENTS.md). The migration rulebook is
-[docs/migrations.md](docs/migrations.md). Each iteration's notes are in [docs/generated/](docs/generated/).
+## How it works
 
-## Run
+| File | What it does |
+|---|---|
+| `src/server.js` | HTTP: reads the body, calls the engine, writes JSON. Never returns 5xx, never exits. |
+| `src/validation.js` | Checks every field of an event and picks the exact 400 error code. |
+| `src/engine.js` | One queue per night: puts events in `seq` order, waits up to the gap timeout for a missing one, replays duplicates, then runs the money pipeline (balances, holds, hold capacity, freezes, analyst verdicts). |
+| `src/rules.js` | Evaluates compiled rules with the strict missing-value and type semantics, and combines matched rules into one decision. |
+| `src/facts.js` | Built-in facts and all history features (counts, sums, distinct counts, "minutes since") from one generic function. |
+| `src/keywords.js` | The keyword table of the rule language as data. |
+| `src/compiler/` | Turns each English rule text into a compiled rule: an LLM translates the condition, deterministic code reads the fixed outcome words, checks the result against the keyword table, and a rule-based parser is the fallback. |
 
-Everything in Docker (Postgres, then the migration job, then the API):
+All state is in memory, per `session_id`. One process, one instance.
+
+## Setup
+
+Requires Node.js 24. There are no dependencies to install.
 
 ```bash
-docker compose up --build
-curl http://127.0.0.1:8080/health
+npm test          # unit tests and the Night 0 replay
+npm start         # http://localhost:3000
+node tools/replay.js http://127.0.0.1:3000 problem_set/Night_Watch_Night_0.json
 ```
 
-`docker compose down -v` deletes the database volume. If port 5432 or 8080 is taken:
-`DB_PORT=5433 API_PORT=8081 docker compose up --build`.
+Docker: `docker build -t night-watch . && docker run -p 3000:3000 night-watch`.
+Deployment rules and environment variables are in [DEPLOY.md](DEPLOY.md).
 
-Local development:
+## Tech stack
 
-```bash
-npm install
-npm run dev               # http://localhost:3000/health
-```
+- Node.js 24, standard library only (`node:http`, `node:test`). No framework, no database.
+- Docker (`node:24-alpine`) for deployment.
+- An LLM API at runtime to translate rule texts: Anthropic Claude (Messages API) and/or OpenRouter,
+  called with plain `fetch`.
 
-With a local database: `docker compose up -d db`, then
-`DATABASE_URL=postgres://app:app@localhost:5432/app npm run db:migrate`.
+## AI tools used
 
-## Configuration
+- **Claude Code** (Anthropic): reading the problem documents, planning, writing and testing the code.
+- **ChatGPT** (OpenAI): first summary of the problem (`PROBLEM.md`) and the initial agent instructions.
+- **Claude models through the Anthropic API / OpenRouter**: used by the running service to
+  translate English rule texts into compiled rules.
 
-| Variable | Default | Used by | Meaning |
-| --- | --- | --- | --- |
-| `PORT` | `3000` | API | Port to listen on. Must be an integer 0-65535 or the process exits. |
-| `LOG_LEVEL` | `info` | API, migrate | `debug`, `info`, `warn` or `error`. Logs are JSON lines on stdout. |
-| `LOG_FILE` | unset | API, migrate | Also append logs to this file (local debugging; `logs/` and `*.log` are gitignored). |
-| `DATABASE_URL` | none (required) | migrate | Postgres connection string. Use `sslmode=require` for managed databases. |
-| `POSTGRES_PASSWORD` | `app` | compose | Password for the compose Postgres. Set a real one outside local use. |
-| `DB_PORT`, `API_PORT` | `5432`, `8080` | compose | Host ports, bound to 127.0.0.1. |
+## Credits
 
-## Tests
+- [Node.js](https://nodejs.org/) (MIT) and the official `node:24-alpine` Docker image.
+- [Anthropic API](https://docs.anthropic.com/) and [OpenRouter](https://openrouter.ai/) for model access.
+- Problem statement, rule language and Night 0 data: Department of CSE, RUET (BYTE CITY AI Hackathon).
 
-```bash
-npm test                  # unit: app, config, server and migrate entry points (source and bundle)
-npm run coverage          # same, fails under 100% coverage
-TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run test:integration
-```
-
-Integration tests need a Postgres user allowed to `CREATE DATABASE`; each test uses its own
-throwaway database. Quick local server: `docker compose up -d db` and use
-`postgres://app:app@localhost:5432/app` as `TEST_DATABASE_URL`.
-
-CI (`.github/workflows/ci.yml`) runs the migration checks, unit tests with coverage, integration
-tests against Postgres, then builds the image and checks the compose stack end to end (health,
-migration exit code, Docker healthcheck, idempotent re-migration, clean SIGTERM stop).
-
-## Production image
-
-- Multi-stage build; runtime is `FROM scratch` with only the Node binary (copied from the same
-  `node:24-alpine` that built the bundle), its shared libraries, `server.cjs`, `migrate.cjs` and
-  `drizzle/`. No shell, no npm, no `node_modules`.
-- Runs as uid 65534, has a Node-based `HEALTHCHECK`, handles SIGTERM.
-- Migrations: same image, `node migrate.cjs`, run once per release before the API rolls out.
-
-```bash
-docker build -t byte-city-api:$(git rev-parse --short HEAD) .
-docker run --rm -e DATABASE_URL=... byte-city-api:<sha> node migrate.cjs
-docker run -d -p 127.0.0.1:8080:3000 byte-city-api:<sha>
-```
+No third-party npm packages are used.
