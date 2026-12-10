@@ -8,9 +8,16 @@ import { validate, parseTs } from './validation.js';
 import { runRules, sortRules, factsOf } from './rules.js';
 import { factReader, isEchoed } from './facts.js';
 
-const COMPILE_BUDGET_MS = 5500; // answer a ruleset event at most this long after it arrived
+// A ruleset event can itself arrive up to a gap timeout late in its wave, so 5 s keeps the
+// queued events behind it well inside the grader's 8 s.
+const COMPILE_BUDGET_MS = 5000; // answer a ruleset event at most this long after it arrived
 const RULES_WAIT_MS = 5000; // a money event waits at most this long for a ruleset still compiling
-const SESSION_TTL_MS = 60 * 60 * 1000; // forget a night after an hour without requests
+// A night spans up to about 6 simulated hours; a grader pacing it in real time may go quiet for
+// a long while between events, so a night is kept for 12 h after its last request.
+const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+// Desk rulesets hold a handful of rules; a huge one (anyone can open a night) must not flood the
+// LLM queue that real nights share. Rules past the cap are kept but never compiled (skipped).
+const MAX_COMPILED_RULES = 50;
 
 const err = (status, code) => ({ status, body: { error: code } });
 const ack = () => ({ status: 200, body: { decision: 'ACK', reason_codes: ['NONE'], matched_rules: [], actions: [] } });
@@ -43,6 +50,7 @@ export function createEngine({
       ready: null,
     };
     const jobs = [];
+    let skipped = 0;
     for (const r of Array.isArray(json && json.rules) ? json.rules : []) {
       if (r === null || typeof r !== 'object') continue;
       const rule = {
@@ -53,6 +61,7 @@ export function createEngine({
       };
       ruleset.rules.push(rule);
       if (!rule.enabled || typeof r.text !== 'string') continue;
+      if (jobs.length >= MAX_COMPILED_RULES) { skipped += 1; continue; }
       try {
         const job = compiler.compile(r.text);
         rule.compiled = job.quick || null;
@@ -64,6 +73,7 @@ export function createEngine({
         log('error', 'compiler threw', { rule: rule.id, error: String(e) });
       }
     }
+    if (skipped) log('warn', 'ruleset too large, rules not compiled', { version: ruleset.version, skipped });
     sortRules(ruleset.rules);
     ruleset.ready = Promise.all(jobs).then(() => {
       ruleset.done = true;

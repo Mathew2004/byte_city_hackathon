@@ -2,7 +2,7 @@
 // Every test passes its own env and a mocked fetchImpl: the real API is never called.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createCompiler } from '../src/compiler/index.js';
+import { createCompiler, MAX_TEXT_CHARS } from '../src/compiler/index.js';
 import { finalize, check, maskQuotes } from '../src/compiler/postcheck.js';
 import { pickRoutes } from '../src/compiler/llm.js';
 
@@ -152,6 +152,21 @@ test('without a key, final resolves to quick and nothing is fetched', async () =
   assert.equal(compiler.llmEnabled, false);
   assert.equal(await final, quick);
   assert.equal(calls.length, 0);
+});
+
+test('a text over the length cap is never parsed or sent to the model', async () => {
+  const { fetchImpl, calls } = mockFetch(() => assert.fail('must not fetch'));
+  const compiler = createCompiler({ env: ENV, fetchImpl });
+  // This text takes the heuristic seconds to parse; skipping it must be instant.
+  const huge = `If ${'the customer and the account or '.repeat(3000)} decline it as card testing and keep checking the rest.`;
+  const started = performance.now();
+  const { quick, final } = compiler.compile(huge);
+  assert.ok(performance.now() - started < 50);
+  assert.equal(quick, null);
+  assert.equal(await final, null);
+  assert.equal(calls.length, 0);
+  // exactly at the cap: still compiled
+  assert.notEqual(createCompiler({ env: {} }).compile(NIGHT0.padEnd(MAX_TEXT_CHARS, ' ')).quick, null);
 });
 
 test('final never rejects: fetch errors, HTTP errors and timeouts resolve to quick', async () => {

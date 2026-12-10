@@ -12,6 +12,11 @@ try {
 
 const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms).unref?.(); });
 
+// Desk texts are a few hundred characters. A huge text is never compiled: the heuristic's time
+// grows faster than the text and runs on the only thread, and each text costs LLM calls.
+export const MAX_TEXT_CHARS = 4000;
+const SKIPPED = Object.freeze({ quick: null, final: Promise.resolve(null) });
+
 export function createCompiler({ env = process.env, log = () => {}, fetchImpl = fetch } = {}) {
   const llm = createLlm({ env, log, fetchImpl });
   const softMs = Number(env.LLM_SOFT_DEADLINE_MS) > 0 ? Number(env.LLM_SOFT_DEADLINE_MS) : 3500;
@@ -44,6 +49,10 @@ export function createCompiler({ env = process.env, log = () => {}, fetchImpl = 
   }
 
   function compile(text) {
+    if (typeof text !== 'string' || text.length > MAX_TEXT_CHARS) {
+      log(`compiler: rule text skipped, ${typeof text === 'string' ? text.length : typeof text} chars`);
+      return SKIPPED;
+    }
     const cached = cache.get(text);
     if (cached) return cached;
     let quick = null;

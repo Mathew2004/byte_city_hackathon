@@ -158,6 +158,8 @@ export function validate(ev, findSession) {
     field(ev, 'seq', isPosInt),
     field(ev, 'ts', isTs),
     field(ev, 'received_at', isTs),
+    // "Never earlier than ts" (Problem Statement 7.2): an earlier one is an impossible value.
+    () => (parseTs(ev.received_at) < parseTs(ev.ts) ? INVALID : null),
     () => BY_TYPE[ev.type](ev),
   );
   if (e) return e;

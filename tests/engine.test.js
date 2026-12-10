@@ -113,6 +113,7 @@ test('validation: every 400 code, and nothing is stored', async () => {
   assert.equal(await bad({ ...t(), account_id: 'A-404' }), 'UNKNOWN_ACCOUNT');
   assert.equal(await bad({ ...t(), rail: 'INTERNAL' }), 'UNKNOWN_ACCOUNT'); // payee X-9 is not ours
   assert.equal(await bad(n.env(2, 'LOGIN', 1, { customer: CUST, device_id: 'D', geo: 'Dhaka', success: 'yes' })), 'INVALID_FIELD');
+  assert.equal(await bad({ ...t(), received_at: at(0) }), 'INVALID_FIELD'); // received before it happened
 
   // memo null and extra fields are fine; the seq slot was never used by the invalid events.
   const ok = await send(engine, { ...t(), memo: null, extra_field: { anything: 1 } });
@@ -158,7 +159,8 @@ test('rush hour: 30 withdrawals at once never overdraw', async () => {
   const n = night({ accounts: [{ account_id: 'A-1', customer_id: 'C-1', balance: 10000 }] });
   await send(engine, n.start());
   const seqs = Array.from({ length: 30 }, (_, i) => i + 2).sort(() => Math.random() - 0.5);
-  const answers = await Promise.all(seqs.map((seq) => send(engine, n.transfer(seq, 1, 1000, { ts: `2026-12-10T22:01:${String(seq).padStart(2, '0')}+06:00` }))));
+  const tsOf = (seq) => `2026-12-10T22:01:${String(seq).padStart(2, '0')}+06:00`;
+  const answers = await Promise.all(seqs.map((seq) => send(engine, n.transfer(seq, 1, 1000, { ts: tsOf(seq), received_at: tsOf(seq) }))));
   const bySeq = new Map(seqs.map((seq, i) => [seq, answers[i].body]));
   for (let seq = 2; seq <= 31; seq++) {
     const b = bySeq.get(seq);
@@ -323,6 +325,16 @@ test('default decision, lost rules update, verdict edge cases', async () => {
   assert.deepEqual([r.body.decision, r.body.reason_codes, r.body.balance_after], ['DECLINE', ['INSUFFICIENT_FUNDS'], 94800]);
   r = await send(engine, n.transfer(10, 10, 94800));
   assert.deepEqual([r.body.decision, r.body.balance_after], ['APPROVE', 0]);
+});
+
+test('a huge ruleset compiles only its first 50 rules; the rest are kept and skipped', async () => {
+  const texts = [];
+  const engine = createEngine({ compiler: { compile: (text) => { texts.push(text); return { quick: null, final: Promise.resolve(null) }; } } });
+  const n = night({ rules: Array.from({ length: 120 }, (_, i) => ({ text: `rule ${i}` })) });
+  assert.deepEqual((await send(engine, n.start())).body, ACK);
+  assert.equal(texts.length, 50);
+  assert.equal(texts[49], 'rule 49');
+  assert.equal(engine.sessions.get(n.id).ruleset.rules.length, 120);
 });
 
 test('duplicates may carry another received_at; other changes are a mismatch', async () => {

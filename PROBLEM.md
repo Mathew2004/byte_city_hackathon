@@ -670,6 +670,14 @@ These are **not** specified in the visible text. Each has a decision, implemente
 7. **A verdict whose `ref_seq` is unknown or in the future** has no effect at all (it cannot mark
    a payee either, because the transfer is not known).
 8. **A duplicate `SESSION_START`** is answered from the stored ACK and does not reset the night.
+9. **`received_at` earlier than `ts`.** PS §7.2 says it never is, so such an event is an
+   impossible value: 400 `INVALID_FIELD` (changes nothing, does not take its seq's turn).
+10. **Abuse limits** (the API has no authentication and anyone can open a night). A rule text over
+    4000 characters is never compiled (`MAX_TEXT_CHARS`, `src/compiler/index.js`), and only the
+    first 50 enabled rules of a ruleset are compiled (`MAX_COMPILED_RULES`, `src/engine.js`);
+    the rest are skipped like any rule that cannot be compiled. Desk rules are a few hundred
+    characters and rulesets hold a handful, so real nights never reach either limit. A night is
+    forgotten 12 h after its last request.
 
 ## 13. Rulebook obligations
 
