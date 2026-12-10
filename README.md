@@ -47,6 +47,7 @@ Docker: `docker build -t night-watch . && docker run -p 3000:3000 night-watch`.
 Measured on 10 Dec 2026: compiler 71/71 blind and 54/54 own texts exact with the model; built-in
 parser alone 39/71 and 53/54, never a wrong rule; 12 nights × 8 new rules at once answered in
 5.6 s at most.
+
 Deployment rules and environment variables are in [DEPLOY.md](DEPLOY.md).
 
 ## Tech stack
