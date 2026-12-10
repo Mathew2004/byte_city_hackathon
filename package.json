@@ -11,6 +11,8 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node --test \"tests/*.test.js\"",
-    "replay": "node tools/replay.js"
+    "replay": "node tools/replay.js",
+    "test:scenarios": "node --env-file-if-exists=.env --test tests/scenarios.js",
+    "scenarios:build": "node tools/build-scenarios.js"
   }
 }

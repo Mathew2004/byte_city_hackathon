@@ -1,0 +1,436 @@
+{
+ "night": "T-ISO-B",
+ "path": "main",
+ "description": "Same ids as night 90, different balance and history; nothing from night 90 may leak in.",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-ISO-2",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T05:30:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 50000
+      }
+     ],
+     "rules": {
+      "version": "ISO",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-FRAUD",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the bank's analysts have confirmed this payee as a fraudster, decline it as mule activity, and don't check any further rules."
+       },
+       {
+        "id": "R-SMALL",
+        "priority": 20,
+        "enabled": true,
+        "text": "If the card was used online, and the number of earlier card payments of 100 Taka or less on the same card in the 10 minutes before this one is 3 or more, decline it as card testing, and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ISO-2",
+    "seq": 2,
+    "received_at": "2026-12-10T22:02:00+06:00",
+    "ts": "2026-12-10T22:02:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-SHARED",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 100
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49900,
+    "facts": {
+     "counterparty.confirmed_fraud": false,
+     "f.small_card_10m": null
+    }
+   },
+   "sleep_ms": 300,
+   "note": "X-SHARED is a fraudster only in night 90"
+  },
+  {
+   "event": {
+    "session_id": "S-ISO-2",
+    "seq": 3,
+    "received_at": "2026-12-10T22:03:00+06:00",
+    "ts": "2026-12-10T22:03:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-SHARED",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 100
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49800,
+    "facts": {
+     "counterparty.confirmed_fraud": false,
+     "f.small_card_10m": null
+    }
+   },
+   "sleep_ms": 300,
+   "note": "X-SHARED is a fraudster only in night 90"
+  },
+  {
+   "event": {
+    "session_id": "S-ISO-2",
+    "seq": 4,
+    "received_at": "2026-12-10T22:04:00+06:00",
+    "ts": "2026-12-10T22:04:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-SHARED",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 100
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49700,
+    "facts": {
+     "counterparty.confirmed_fraud": false,
+     "f.small_card_10m": null
+    }
+   },
+   "sleep_ms": 300,
+   "note": "X-SHARED is a fraudster only in night 90"
+  },
+  {
+   "event": {
+    "session_id": "S-ISO-2",
+    "seq": 5,
+    "received_at": "2026-12-10T22:05:00+06:00",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-SHARED",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 100
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49600,
+    "facts": {
+     "counterparty.confirmed_fraud": false,
+     "f.small_card_10m": null
+    }
+   },
+   "sleep_ms": 300,
+   "note": "X-SHARED is a fraudster only in night 90"
+  },
+  {
+   "event": {
+    "session_id": "S-ISO-2",
+    "seq": 6,
+    "received_at": "2026-12-10T22:06:00+06:00",
+    "ts": "2026-12-10T22:06:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-SHARED",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 100
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49500,
+    "facts": {
+     "counterparty.confirmed_fraud": false,
+     "f.small_card_10m": null
+    }
+   },
+   "sleep_ms": 300,
+   "note": "X-SHARED is a fraudster only in night 90"
+  },
+  {
+   "event": {
+    "session_id": "S-ISO-2",
+    "seq": 7,
+    "received_at": "2026-12-10T22:07:00+06:00",
+    "ts": "2026-12-10T22:07:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-SHARED",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 100
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49400,
+    "facts": {
+     "counterparty.confirmed_fraud": false,
+     "f.small_card_10m": null
+    }
+   },
+   "sleep_ms": 300,
+   "note": "X-SHARED is a fraudster only in night 90"
+  },
+  {
+   "event": {
+    "session_id": "S-ISO-2",
+    "seq": 8,
+    "received_at": "2026-12-10T22:08:00+06:00",
+    "ts": "2026-12-10T22:08:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 10,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49390,
+    "facts": {
+     "counterparty.confirmed_fraud": null,
+     "f.small_card_10m": 0
+    }
+   },
+   "note": "no card history in this night"
+  },
+  {
+   "event": {
+    "session_id": "S-ISO-2",
+    "seq": 9,
+    "received_at": "2026-12-10T22:09:00+06:00",
+    "ts": "2026-12-10T22:09:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 49390,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {
+     "counterparty.confirmed_fraud": null,
+     "f.small_card_10m": null
+    }
+   },
+   "note": "A-1 is not frozen here and has its own balance"
+  },
+  {
+   "event": {
+    "session_id": "S-ISO-2",
+    "seq": 10,
+    "received_at": "2026-12-10T22:10:00+06:00",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,493 @@
+{
+ "night": "T-FEAT-MEMO",
+ "path": "main",
+ "description": "\"Latest earlier\" memo features (missing when that event has no memo, never falling back to an older one), case-insensitive Unicode contains_any, case-sensitive in, distinct agents with the current cash-out, two matched HOLD rules with different reasons.",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-FMEMO",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T05:30:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 500000
+      }
+     ],
+     "rules": {
+      "version": "FM-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-LOM",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the memo of the latest earlier transfer or MFS cash-out from the same account contains any of these, ignoring case: \"loan\", \"ঋণ\", hold it for the analysts as mule activity, and keep checking the rest."
+       },
+       {
+        "id": "R-LM",
+        "priority": 20,
+        "enabled": true,
+        "text": "If the memo of the latest earlier transfer from the same account is one of \"URGENT\", \"urgent\", hold it for the analysts as a social engineering scam, and keep checking the rest."
+       },
+       {
+        "id": "R-AGENTS",
+        "priority": 30,
+        "enabled": true,
+        "text": "If it's an MFS cash-out, and the number of different agents among the MFS cash-outs of the same account in the 90 minutes before this one (this one also counts if it qualifies) is 3 or more, hold it for the analysts as mule activity, and keep checking the rest."
+       },
+       {
+        "id": "R-CMAX",
+        "priority": 40,
+        "enabled": true,
+        "text": "If the largest amount among the earlier MFS cash-outs of the same account in the 45 minutes before this one is 900000000 Taka or more, hold it for the analysts as mule activity, and keep checking the rest."
+       },
+       {
+        "id": "R-C10",
+        "priority": 50,
+        "enabled": true,
+        "text": "If the number of earlier MFS cash-outs of the same account in the 10 minutes before this one is 200 or more, hold it for the analysts as mule activity, and keep checking the rest."
+       },
+       {
+        "id": "R-C60",
+        "priority": 60,
+        "enabled": true,
+        "text": "If the number of earlier MFS cash-outs of the same customer in the 60 minutes before this one is 400 or more, hold it for the analysts as mule activity, and keep checking the rest."
+       },
+       {
+        "id": "R-MEMO",
+        "priority": 70,
+        "enabled": true,
+        "text": "If the memo the customer wrote contains any of these, ignoring case: \"Bonus\", \"লটারি\", \"gift CARD\", hold it for the analysts as a social engineering scam, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-FMEMO",
+    "seq": 2,
+    "received_at": "2026-12-10T22:00:30+06:00",
+    "ts": "2026-12-10T22:00:30+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 1000,
+    "agent_id": "G-1",
+    "geo": "Dhaka",
+    "memo": "home loan EMI"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 499000,
+    "facts": {
+     "f.last_out_memo": null,
+     "f.last_memo": null,
+     "f.agents_90m": 1,
+     "f.cash_max_45m": null,
+     "f.cashouts_10m": 0,
+     "f.cash_count_60m": 0
+    }
+   },
+   "note": "agents_90m counts the current cash-out"
+  },
+  {
+   "event": {
+    "session_id": "S-FMEMO",
+    "seq": 3,
+    "received_at": "2026-12-10T22:05:00+06:00",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    },
+    "amount": 2000,
+    "memo": "URGENT"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-LOM"
+    ],
+    "actions": [],
+    "balance_after": 497000,
+    "facts": {
+     "f.last_out_memo": "home loan EMI",
+     "f.last_memo": null,
+     "f.agents_90m": 1,
+     "f.cash_max_45m": 1000,
+     "f.cashouts_10m": 1,
+     "f.cash_count_60m": 1
+    }
+   },
+   "note": "latest earlier outgoing memo \"home loan EMI\" contains \"loan\""
+  },
+  {
+   "event": {
+    "session_id": "S-FMEMO",
+    "seq": 4,
+    "received_at": "2026-12-10T22:10:00+06:00",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 1500,
+    "agent_id": "G-2",
+    "geo": "Dhaka"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-LM"
+    ],
+    "actions": [],
+    "balance_after": 495500,
+    "facts": {
+     "f.last_out_memo": "URGENT",
+     "f.last_memo": "URGENT",
+     "f.agents_90m": 2,
+     "f.cash_max_45m": 1000,
+     "f.cashouts_10m": 1,
+     "f.cash_count_60m": 1
+    }
+   },
+   "note": "latest earlier transfer memo is exactly \"URGENT\""
+  },
+  {
+   "event": {
+    "session_id": "S-FMEMO",
+    "seq": 5,
+    "received_at": "2026-12-10T22:12:00+06:00",
+    "ts": "2026-12-10T22:12:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    },
+    "amount": 500,
+    "memo": "Urgent"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-LM"
+    ],
+    "actions": [],
+    "balance_after": 495000,
+    "facts": {
+     "f.last_out_memo": null,
+     "f.last_memo": "URGENT",
+     "f.agents_90m": 2,
+     "f.cash_max_45m": 1500,
+     "f.cashouts_10m": 1,
+     "f.cash_count_60m": 2
+    }
+   },
+   "note": "the latest earlier outgoing payment (cash-out at 22:10) has no memo: f.last_out_memo is missing, not the older \"URGENT\""
+  },
+  {
+   "event": {
+    "session_id": "S-FMEMO",
+    "seq": 6,
+    "received_at": "2026-12-10T22:20:00+06:00",
+    "ts": "2026-12-10T22:20:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 3000,
+    "agent_id": "G-3",
+    "geo": "Dhaka",
+    "memo": "ঋণ শোধ"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-AGENTS"
+    ],
+    "actions": [],
+    "balance_after": 492000,
+    "facts": {
+     "f.last_out_memo": "Urgent",
+     "f.last_memo": "Urgent",
+     "f.agents_90m": 3,
+     "f.cash_max_45m": 1500,
+     "f.cashouts_10m": 1,
+     "f.cash_count_60m": 2
+    }
+   },
+   "note": "\"Urgent\" is not in [\"URGENT\",\"urgent\"] (in is case-sensitive); third distinct agent; 10m [22:10, 22:20] includes the 22:10 cash-out at the edge"
+  },
+  {
+   "event": {
+    "session_id": "S-FMEMO",
+    "seq": 7,
+    "received_at": "2026-12-10T22:25:00+06:00",
+    "ts": "2026-12-10T22:25:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    },
+    "amount": 800,
+    "memo": "your BONUS is here"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY",
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-LOM",
+     "R-MEMO"
+    ],
+    "actions": [],
+    "balance_after": 491200,
+    "facts": {
+     "f.last_out_memo": "ঋণ শোধ",
+     "f.last_memo": "Urgent",
+     "f.agents_90m": 3,
+     "f.cash_max_45m": 3000,
+     "f.cashouts_10m": 1,
+     "f.cash_count_60m": 3
+    }
+   },
+   "note": "two HOLD rules match: R-LOM (Bangla \"ঋণ\" in the earlier memo) and R-MEMO (\"Bonus\", ignoring case); reasons in evaluation order. Fifth hold of hour 22 (capacity 5)."
+  },
+  {
+   "event": {
+    "session_id": "S-FMEMO",
+    "seq": 8,
+    "received_at": "2026-12-10T23:35:00+06:00",
+    "ts": "2026-12-10T23:35:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 400,
+    "agent_id": "G-1",
+    "geo": "Dhaka"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-AGENTS"
+    ],
+    "actions": [],
+    "balance_after": 490800,
+    "facts": {
+     "f.last_out_memo": "your BONUS is here",
+     "f.last_memo": "your BONUS is here",
+     "f.agents_90m": 3,
+     "f.cash_max_45m": null,
+     "f.cashouts_10m": 0,
+     "f.cash_count_60m": 0
+    }
+   },
+   "note": "90m [22:05, 23:35]: agents G-2, G-3 and the current G-1; new clock hour, so capacity is available again"
+  },
+  {
+   "event": {
+    "session_id": "S-FMEMO",
+    "seq": 9,
+    "received_at": "2026-12-10T23:40:00+06:00",
+    "ts": "2026-12-10T23:40:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    },
+    "amount": 600
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 490200,
+    "facts": {
+     "f.last_out_memo": null,
+     "f.last_memo": "your BONUS is here",
+     "f.agents_90m": 3,
+     "f.cash_max_45m": 400,
+     "f.cashouts_10m": 1,
+     "f.cash_count_60m": 1
+    }
+   },
+   "note": "a transfer does not qualify for agents_90m itself, but the earlier cash-outs of three agents are in the window"
+  },
+  {
+   "event": {
+    "session_id": "S-FMEMO",
+    "seq": 10,
+    "received_at": "2026-12-10T23:50:00+06:00",
+    "ts": "2026-12-10T23:50:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

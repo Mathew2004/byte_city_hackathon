@@ -1,0 +1,715 @@
+{
+ "night": "T-IDEMPOTENCY",
+ "path": "main",
+ "description": "Duplicates (same seq, same payload) get exactly the first answer, even after the rules change; a different payload under a used seq is 409 PAYLOAD_MISMATCH; duplicates never apply money twice.",
+ "waves": [
+  {
+   "kind": "ooo",
+   "order": [
+    9,
+    9,
+    8
+   ]
+  }
+ ],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-IDEM",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T05:30:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 10000
+      }
+     ],
+     "rules": {
+      "version": "I-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-BANK",
+        "priority": 10,
+        "enabled": true,
+        "text": "When the payee's bank is one of \"Eastern Bank\", \"City Bank\" or \"bKash\", hold it for the analysts as mule activity and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-IDEM",
+    "seq": 2,
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-EB",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 3000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-BANK"
+    ],
+    "actions": [],
+    "balance_after": 7000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-IDEM",
+    "seq": 2,
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-EB",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 3000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-BANK"
+    ],
+    "actions": [],
+    "balance_after": 7000,
+    "facts": {}
+   },
+   "note": "duplicate"
+  },
+  {
+   "event": {
+    "session_id": "S-IDEM",
+    "seq": 2,
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-EB",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 3001
+   },
+   "wave": "seq",
+   "status": 409,
+   "body": {
+    "error": "PAYLOAD_MISMATCH"
+   },
+   "note": "same seq, different amount"
+  },
+  {
+   "event": {
+    "session_id": "S-IDEM",
+    "seq": 2,
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-EB",
+     "bank": "Eastern Bank",
+     "name": "Someone else",
+     "first_seen": null
+    },
+    "amount": 3000
+   },
+   "wave": "seq",
+   "status": 409,
+   "body": {
+    "error": "PAYLOAD_MISMATCH"
+   },
+   "note": "same seq, different nested field"
+  },
+  {
+   "event": {
+    "amount": 3000,
+    "counterparty": {
+     "account_id": "X-EB",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "geo": "Dhaka",
+    "device_id": "D-1",
+    "rail": "NPSB",
+    "account_id": "A-1",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "seq": 2,
+    "session_id": "S-IDEM"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-BANK"
+    ],
+    "actions": [],
+    "balance_after": 7000,
+    "facts": {}
+   },
+   "note": "same payload with the keys in another order is still the same payload"
+  },
+  {
+   "event": {
+    "session_id": "S-IDEM",
+    "seq": 2,
+    "received_at": "2026-12-10T22:01:07+06:00",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-EB",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 3000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-BANK"
+    ],
+    "actions": [],
+    "balance_after": 7000,
+    "facts": {}
+   },
+   "note": "a re-delivery with another received_at is still a duplicate (PROBLEM.md 12.3)"
+  },
+  {
+   "event": {
+    "session_id": "S-IDEM",
+    "seq": 3,
+    "received_at": "2026-12-10T22:02:00+06:00",
+    "ts": "2026-12-10T22:02:00+06:00",
+    "type": "RULES_UPDATE",
+    "rules": {
+     "version": "I-2",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-IDEM",
+    "seq": 2,
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-EB",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 3000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-BANK"
+    ],
+    "actions": [],
+    "balance_after": 7000,
+    "facts": {}
+   },
+   "note": "duplicate after the rules changed: still the first answer"
+  },
+  {
+   "event": {
+    "session_id": "S-IDEM",
+    "seq": 4,
+    "received_at": "2026-12-10T22:03:00+06:00",
+    "ts": "2026-12-10T22:03:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-EB",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 3000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 4000,
+    "facts": {}
+   },
+   "note": "a new seq uses the new rules"
+  },
+  {
+   "event": {
+    "session_id": "S-IDEM",
+    "seq": 5,
+    "received_at": "2026-12-10T22:04:00+06:00",
+    "ts": "2026-12-10T22:04:00+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 2,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "releases the 3000 held at seq 2"
+  },
+  {
+   "event": {
+    "session_id": "S-IDEM",
+    "seq": 5,
+    "received_at": "2026-12-10T22:04:00+06:00",
+    "ts": "2026-12-10T22:04:00+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 2,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "duplicate verdict: must not release again"
+  },
+  {
+   "event": {
+    "session_id": "S-IDEM",
+    "seq": 6,
+    "received_at": "2026-12-10T22:05:00+06:00",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 7000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {}
+   },
+   "note": "balance was exactly 7000: one release, not two"
+  },
+  {
+   "event": {
+    "session_id": "S-IDEM",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T05:30:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 10000
+      }
+     ],
+     "rules": {
+      "version": "I-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-BANK",
+        "priority": 10,
+        "enabled": true,
+        "text": "When the payee's bank is one of \"Eastern Bank\", \"City Bank\" or \"bKash\", hold it for the analysts as mule activity and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "duplicate SESSION_START late in the night: same ACK, and the night is not reset"
+  },
+  {
+   "event": {
+    "session_id": "S-IDEM",
+    "seq": 7,
+    "received_at": "2026-12-10T22:06:00+06:00",
+    "ts": "2026-12-10T22:06:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 1,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0
+   },
+   "note": "balance still 0 after the duplicate SESSION_START"
+  },
+  {
+   "event": {
+    "session_id": "S-IDEM",
+    "seq": 8,
+    "received_at": "2026-12-10T22:07:00+06:00",
+    "ts": "2026-12-10T22:07:00+06:00",
+    "type": "SALARY_CREDIT",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 500,
+    "source": "Employer Ltd"
+   },
+   "wave": "ooo",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 500
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-IDEM",
+    "seq": 9,
+    "received_at": "2026-12-10T22:08:00+06:00",
+    "ts": "2026-12-10T22:08:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 200,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "ooo",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 300,
+    "facts": {}
+   },
+   "note": "sent twice before seq 8: both copies get this answer"
+  },
+  {
+   "event": {
+    "session_id": "S-IDEM",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 5,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 409,
+   "body": {
+    "error": "PAYLOAD_MISMATCH"
+   },
+   "note": "seq 1 is taken by SESSION_START"
+  },
+  {
+   "event": {
+    "session_id": "S-IDEM",
+    "seq": 10,
+    "received_at": "2026-12-10T22:09:00+06:00",
+    "ts": "2026-12-10T22:09:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-IDEM",
+    "seq": 10,
+    "received_at": "2026-12-10T22:09:00+06:00",
+    "ts": "2026-12-10T22:09:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "duplicate SESSION_END"
+  }
+ ]
+}

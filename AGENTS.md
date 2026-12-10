@@ -63,6 +63,7 @@ Fest 2K27, Mission 01): an HTTPS service with `GET /health` and `POST /decide`.
 npm test                          # all tests (node --test, no install needed)
 npm start                         # API on :3000
 node tools/replay.js http://127.0.0.1:3000 problem_set/Night_Watch_Night_0.json
+npm run test:scenarios            # 20 hand-checked nights in tests/json/ over HTTP (~15 s); NIGHT_WATCH_URL=<url> for a live service
 docker build -t night-watch . && docker run -p 3000:3000 night-watch
 ```
 

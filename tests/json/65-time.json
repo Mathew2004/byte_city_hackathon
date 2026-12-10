@@ -1,0 +1,309 @@
+{
+ "night": "T-TIME",
+ "path": "main",
+ "description": "txn.hour follows the Dhaka clock across midnight; counterparty.first_seen_days counts Dhaka calendar days; hold capacity resets every clock hour.",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-TIME",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T05:30:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 100000
+      }
+     ],
+     "rules": {
+      "version": "TM-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-HOUR",
+        "priority": 10,
+        "enabled": true,
+        "text": "Hold it for the analysts with no fraud reason and keep checking the rest when the hour on a Dhaka clock is one of 0, 1, 2, 3 or 4."
+       },
+       {
+        "id": "R-RECENT",
+        "priority": 20,
+        "enabled": true,
+        "text": "If whether this is a transfer to a payee this customer has never paid before is false, and the number of days since the customer first paid this payee is 2 or less, hold it for the analysts as mule activity, and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-TIME",
+    "seq": 2,
+    "received_at": "2026-12-10T23:59:59+06:00",
+    "ts": "2026-12-10T23:59:59+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": "2026-12-08"
+    },
+    "amount": 1000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-RECENT"
+    ],
+    "actions": [],
+    "balance_after": 99000,
+    "facts": {
+     "txn.hour": 23,
+     "counterparty.is_new": false,
+     "counterparty.first_seen_days": 2
+    }
+   },
+   "note": "10 Dec minus 8 Dec = 2 days; hour 23 is not 0-4"
+  },
+  {
+   "event": {
+    "session_id": "S-TIME",
+    "seq": 3,
+    "received_at": "2026-12-11T00:00:01+06:00",
+    "ts": "2026-12-11T00:00:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": "2026-12-08"
+    },
+    "amount": 1000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "R-HOUR"
+    ],
+    "actions": [],
+    "balance_after": 98000,
+    "facts": {
+     "txn.hour": 0,
+     "counterparty.is_new": false,
+     "counterparty.first_seen_days": 3
+    }
+   },
+   "note": "two seconds later it is 11 Dec, hour 0: 3 days"
+  },
+  {
+   "event": {
+    "session_id": "S-TIME",
+    "seq": 4,
+    "received_at": "2026-12-11T04:59:59+06:00",
+    "ts": "2026-12-11T04:59:59+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 1000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "R-HOUR"
+    ],
+    "actions": [],
+    "balance_after": 97000,
+    "facts": {
+     "txn.hour": 4,
+     "counterparty.is_new": null,
+     "counterparty.first_seen_days": null
+    }
+   },
+   "note": "hour 4; is_new and first_seen_days are missing on a bill"
+  },
+  {
+   "event": {
+    "session_id": "S-TIME",
+    "seq": 5,
+    "received_at": "2026-12-11T05:00:00+06:00",
+    "ts": "2026-12-11T05:00:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": "2026-12-09"
+    },
+    "amount": 1000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-RECENT"
+    ],
+    "actions": [],
+    "balance_after": 96000,
+    "facts": {
+     "txn.hour": 5,
+     "counterparty.is_new": false,
+     "counterparty.first_seen_days": 2
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-TIME",
+    "seq": 6,
+    "received_at": "2026-12-11T05:01:00+06:00",
+    "ts": "2026-12-11T05:01:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 1000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 95000,
+    "facts": {
+     "txn.hour": 5,
+     "counterparty.is_new": true,
+     "counterparty.first_seen_days": null
+    }
+   },
+   "note": "new payee: first_seen_days missing"
+  },
+  {
+   "event": {
+    "session_id": "S-TIME",
+    "seq": 7,
+    "received_at": "2026-12-11T05:02:00+06:00",
+    "ts": "2026-12-11T05:02:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

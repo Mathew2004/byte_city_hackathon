@@ -1,0 +1,699 @@
+{
+ "night": "T-LEDGER",
+ "path": "main",
+ "description": "Available balance = opening - approved debits - open holds + credits. INTERNAL transfers credit the payee at once when approved, only on LEGIT when held. Verdicts act once, only on open holds.",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-LEDG",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T05:30:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 100000
+      },
+      {
+       "account_id": "A-2",
+       "customer_id": "C-2",
+       "balance": 0
+      },
+      {
+       "account_id": "A-3",
+       "customer_id": "C-3",
+       "balance": 5000
+      }
+     ],
+     "rules": {
+      "version": "L-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-INT",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the transfer rail is equal to \"INTERNAL\" and the amount is at least 20000 Taka, hold it for the analysts as mule activity, and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-LEDG",
+    "seq": 2,
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-2",
+     "bank": "Byte City Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    },
+    "amount": 10000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 90000,
+    "facts": {}
+   },
+   "note": "INTERNAL below 20000: approved, A-2 credited at once"
+  },
+  {
+   "event": {
+    "session_id": "S-LEDG",
+    "seq": 3,
+    "received_at": "2026-12-10T22:02:00+06:00",
+    "ts": "2026-12-10T22:02:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-2",
+     "segment": "GENERAL",
+     "age_band": "60+",
+     "avg_monthly_out": 0,
+     "home_geo": "Dhaka",
+     "account_age_days": 3650,
+     "last_active_days": 400
+    },
+    "account_id": "A-2",
+    "amount": 10000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {}
+   },
+   "note": "A-2 can spend the 10000 it just received"
+  },
+  {
+   "event": {
+    "session_id": "S-LEDG",
+    "seq": 4,
+    "received_at": "2026-12-10T22:03:00+06:00",
+    "ts": "2026-12-10T22:03:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-2",
+     "bank": "Byte City Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    },
+    "amount": 30000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-INT"
+    ],
+    "actions": [],
+    "balance_after": 60000,
+    "facts": {}
+   },
+   "note": "held: A-1 reserves 30000, A-2 gets nothing yet"
+  },
+  {
+   "event": {
+    "session_id": "S-LEDG",
+    "seq": 5,
+    "received_at": "2026-12-10T22:04:00+06:00",
+    "ts": "2026-12-10T22:04:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-2",
+     "segment": "GENERAL",
+     "age_band": "60+",
+     "avg_monthly_out": 0,
+     "home_geo": "Dhaka",
+     "account_age_days": 3650,
+     "last_active_days": 400
+    },
+    "account_id": "A-2",
+    "amount": 1,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0
+   },
+   "note": "a held INTERNAL transfer does not credit the payee"
+  },
+  {
+   "event": {
+    "session_id": "S-LEDG",
+    "seq": 6,
+    "received_at": "2026-12-10T22:05:00+06:00",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 4,
+    "verdict": "LEGIT"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "LEGIT: the reservation becomes a debit, A-2 is credited 30000"
+  },
+  {
+   "event": {
+    "session_id": "S-LEDG",
+    "seq": 7,
+    "received_at": "2026-12-10T22:06:00+06:00",
+    "ts": "2026-12-10T22:06:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-2",
+     "segment": "GENERAL",
+     "age_band": "60+",
+     "avg_monthly_out": 0,
+     "home_geo": "Dhaka",
+     "account_age_days": 3650,
+     "last_active_days": 400
+    },
+    "account_id": "A-2",
+    "amount": 30000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {}
+   },
+   "note": "A-2 received exactly 30000"
+  },
+  {
+   "event": {
+    "session_id": "S-LEDG",
+    "seq": 8,
+    "received_at": "2026-12-10T22:07:00+06:00",
+    "ts": "2026-12-10T22:07:00+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 4,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "seq 4 is already resolved: no effect"
+  },
+  {
+   "event": {
+    "session_id": "S-LEDG",
+    "seq": 9,
+    "received_at": "2026-12-10T22:08:00+06:00",
+    "ts": "2026-12-10T22:08:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-3",
+     "bank": "Byte City Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    },
+    "amount": 40000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-INT"
+    ],
+    "actions": [],
+    "balance_after": 20000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-LEDG",
+    "seq": 10,
+    "received_at": "2026-12-10T22:09:00+06:00",
+    "ts": "2026-12-10T22:09:00+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 9,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "FRAUD: 40000 back to A-1, A-3 gets nothing"
+  },
+  {
+   "event": {
+    "session_id": "S-LEDG",
+    "seq": 11,
+    "received_at": "2026-12-10T22:10:00+06:00",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-3",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 5000,
+     "home_geo": "Khulna",
+     "account_age_days": 200,
+     "last_active_days": 0
+    },
+    "account_id": "A-3",
+    "amount": 5000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {}
+   },
+   "note": "A-3 still has only its opening 5000"
+  },
+  {
+   "event": {
+    "session_id": "S-LEDG",
+    "seq": 12,
+    "received_at": "2026-12-10T22:11:00+06:00",
+    "ts": "2026-12-10T22:11:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 60000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {}
+   },
+   "note": "A-1 = 100000 - 10000 - 30000 (captured) = 60000; spending all of it is allowed"
+  },
+  {
+   "event": {
+    "session_id": "S-LEDG",
+    "seq": 13,
+    "received_at": "2026-12-10T22:12:00+06:00",
+    "ts": "2026-12-10T22:12:00+06:00",
+    "type": "SALARY_CREDIT",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 1000,
+    "source": "Employer Ltd"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 1000
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-LEDG",
+    "seq": 14,
+    "received_at": "2026-12-10T22:13:00+06:00",
+    "ts": "2026-12-10T22:13:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 1001,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 1000
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-LEDG",
+    "seq": 15,
+    "received_at": "2026-12-10T22:14:00+06:00",
+    "ts": "2026-12-10T22:14:00+06:00",
+    "type": "REMITTANCE_IN",
+    "customer": {
+     "id": "C-3",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 5000,
+     "home_geo": "Khulna",
+     "account_age_days": 200,
+     "last_active_days": 0
+    },
+    "account_id": "A-3",
+    "amount": 250,
+    "source_country": "AE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 250
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-LEDG",
+    "seq": 16,
+    "received_at": "2026-12-10T22:15:00+06:00",
+    "ts": "2026-12-10T22:15:00+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 13,
+    "verdict": "LEGIT"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "about a salary credit: no money effect"
+  },
+  {
+   "event": {
+    "session_id": "S-LEDG",
+    "seq": 17,
+    "received_at": "2026-12-10T22:16:00+06:00",
+    "ts": "2026-12-10T22:16:00+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 99,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "about a future seq: no effect"
+  },
+  {
+   "event": {
+    "session_id": "S-LEDG",
+    "seq": 18,
+    "received_at": "2026-12-10T22:17:00+06:00",
+    "ts": "2026-12-10T22:17:00+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 14,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "about a declined bill: no effect"
+  },
+  {
+   "event": {
+    "session_id": "S-LEDG",
+    "seq": 19,
+    "received_at": "2026-12-10T22:18:00+06:00",
+    "ts": "2026-12-10T22:18:00+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 3,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "about an approved bill: no effect"
+  },
+  {
+   "event": {
+    "session_id": "S-LEDG",
+    "seq": 20,
+    "received_at": "2026-12-10T22:19:00+06:00",
+    "ts": "2026-12-10T22:19:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 1000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {}
+   },
+   "note": "none of the verdicts moved money"
+  },
+  {
+   "event": {
+    "session_id": "S-LEDG",
+    "seq": 21,
+    "received_at": "2026-12-10T22:20:00+06:00",
+    "ts": "2026-12-10T22:20:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-3",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 5000,
+     "home_geo": "Khulna",
+     "account_age_days": 200,
+     "last_active_days": 0
+    },
+    "account_id": "A-3",
+    "amount": 250,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-LEDG",
+    "seq": 22,
+    "received_at": "2026-12-10T22:21:00+06:00",
+    "ts": "2026-12-10T22:21:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

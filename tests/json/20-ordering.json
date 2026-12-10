@@ -1,0 +1,707 @@
+{
+ "night": "T-ORDERING",
+ "path": "main",
+ "description": "Out-of-order waves are put back in seq order; a lost seq is given up after gap_timeout_ms (1500); a late copy of a given-up seq gets 409 STALE_SEQ and has no effect.",
+ "waves": [
+  {
+   "kind": "ooo",
+   "order": [
+    5,
+    3,
+    4,
+    2
+   ]
+  },
+  {
+   "kind": "ooo",
+   "order": [
+    9,
+    8
+   ]
+  },
+  {
+   "kind": "ooo",
+   "order": [
+    20,
+    19,
+    18,
+    17,
+    16
+   ]
+  }
+ ],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-ORD",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T05:30:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 10000
+      }
+     ],
+     "rules": {
+      "version": "O-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": []
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ORD",
+    "seq": 2,
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 4000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "ooo",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 6000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ORD",
+    "seq": 3,
+    "received_at": "2026-12-10T22:02:00+06:00",
+    "ts": "2026-12-10T22:02:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 4000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "ooo",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 2000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ORD",
+    "seq": 4,
+    "received_at": "2026-12-10T22:03:00+06:00",
+    "ts": "2026-12-10T22:03:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 4000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "ooo",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 2000,
+    "facts": {}
+   },
+   "note": "seq 4 is checked after 2 and 3, whatever the arrival order"
+  },
+  {
+   "event": {
+    "session_id": "S-ORD",
+    "seq": 5,
+    "received_at": "2026-12-10T22:04:00+06:00",
+    "ts": "2026-12-10T22:04:00+06:00",
+    "type": "SALARY_CREDIT",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 1000,
+    "source": "Employer Ltd"
+   },
+   "wave": "ooo",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 3000
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ORD",
+    "seq": 6,
+    "received_at": "2026-12-10T22:05:00+06:00",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 3000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ORD",
+    "seq": 8,
+    "received_at": "2026-12-10T22:07:00+06:00",
+    "ts": "2026-12-10T22:07:00+06:00",
+    "type": "REMITTANCE_IN",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 500,
+    "source_country": "AE"
+   },
+   "wave": "ooo",
+   "block": 1,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 500
+   },
+   "note": "processed after seq 7 is given up"
+  },
+  {
+   "event": {
+    "session_id": "S-ORD",
+    "seq": 9,
+    "received_at": "2026-12-10T22:08:00+06:00",
+    "ts": "2026-12-10T22:08:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 500,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "ooo",
+   "block": 1,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ORD",
+    "seq": 7,
+    "received_at": "2026-12-10T22:06:00+06:00",
+    "ts": "2026-12-10T22:06:00+06:00",
+    "type": "SALARY_CREDIT",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "source": "Employer Ltd"
+   },
+   "wave": "seq",
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   },
+   "sleep_ms": 5000,
+   "note": "late copy of the given-up seq 7, more than 4 s later"
+  },
+  {
+   "event": {
+    "session_id": "S-ORD",
+    "seq": 10,
+    "received_at": "2026-12-10T22:09:00+06:00",
+    "ts": "2026-12-10T22:09:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 100,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0
+   },
+   "note": "the stale salary was not credited"
+  },
+  {
+   "event": {
+    "session_id": "S-ORD",
+    "seq": 13,
+    "received_at": "2026-12-10T22:12:00+06:00",
+    "ts": "2026-12-10T22:12:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 1,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0
+   },
+   "note": "seqs 11 and 12 never arrive: given up together after the gap timeout"
+  },
+  {
+   "event": {
+    "session_id": "S-ORD",
+    "seq": 11,
+    "received_at": "2026-12-10T22:10:00+06:00",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "type": "SALARY_CREDIT",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 9999,
+    "source": "Employer Ltd"
+   },
+   "wave": "seq",
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   },
+   "sleep_ms": 4500
+  },
+  {
+   "event": {
+    "session_id": "S-ORD",
+    "seq": 12,
+    "received_at": "2026-12-10T22:11:00+06:00",
+    "ts": "2026-12-10T22:11:00+06:00",
+    "type": "SALARY_CREDIT",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 9999,
+    "source": "Employer Ltd"
+   },
+   "wave": "seq",
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ORD",
+    "seq": 14,
+    "received_at": "2026-12-10T22:13:00+06:00",
+    "ts": "2026-12-10T22:13:00+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 7,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "about seq 7, which was given up"
+  },
+  {
+   "event": {
+    "session_id": "S-ORD",
+    "seq": 15,
+    "received_at": "2026-12-10T22:14:00+06:00",
+    "ts": "2026-12-10T22:14:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 1,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ORD",
+    "seq": 16,
+    "received_at": "2026-12-10T22:15:00+06:00",
+    "ts": "2026-12-10T22:15:00+06:00",
+    "type": "SALARY_CREDIT",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 100,
+    "source": "Employer Ltd"
+   },
+   "wave": "ooo",
+   "block": 2,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 100
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ORD",
+    "seq": 17,
+    "received_at": "2026-12-10T22:16:00+06:00",
+    "ts": "2026-12-10T22:16:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 60,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "ooo",
+   "block": 2,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 40,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ORD",
+    "seq": 18,
+    "received_at": "2026-12-10T22:17:00+06:00",
+    "ts": "2026-12-10T22:17:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 60,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "ooo",
+   "block": 2,
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 40
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ORD",
+    "seq": 19,
+    "received_at": "2026-12-10T22:18:00+06:00",
+    "ts": "2026-12-10T22:18:00+06:00",
+    "type": "SALARY_CREDIT",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 20,
+    "source": "Employer Ltd"
+   },
+   "wave": "ooo",
+   "block": 2,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 60
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ORD",
+    "seq": 20,
+    "received_at": "2026-12-10T22:19:00+06:00",
+    "ts": "2026-12-10T22:19:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 60,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "ooo",
+   "block": 2,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ORD",
+    "seq": 21,
+    "received_at": "2026-12-10T22:20:00+06:00",
+    "ts": "2026-12-10T22:20:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,526 @@
+{
+ "night": "T-FREEZE",
+ "path": "main",
+ "description": "A matched DECLINE rule with freeze freezes the account for the rest of the night: every later money-out is declined at step 2 (ACCOUNT_FROZEN), money in is still credited, other accounts are not affected.",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-FRZ",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T05:30:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 100000
+      },
+      {
+       "account_id": "A-2",
+       "customer_id": "C-2",
+       "balance": 20000
+      }
+     ],
+     "rules": {
+      "version": "F-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-ATO-02",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the customer's SIM was swapped 60 minutes ago or less, and it's a transfer to a payee they have never paid before, and on top of both of those either the amount is 50000 Taka or more or the account has already sent 1 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, then decline it as an account takeover, freeze the account, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-FRZ",
+    "seq": 2,
+    "received_at": "2026-12-10T22:00:30+06:00",
+    "ts": "2026-12-10T22:00:30+06:00",
+    "type": "SIM_SWAP",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-FRZ",
+    "seq": 3,
+    "received_at": "2026-12-10T22:10:30+06:00",
+    "ts": "2026-12-10T22:10:30+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-NEW",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 60000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-ATO-02"
+    ],
+    "actions": [
+     {
+      "type": "FREEZE",
+      "account_id": "A-1"
+     }
+    ],
+    "balance_after": 100000,
+    "facts": {
+     "f.mins_since_sim_swap": 10,
+     "counterparty.is_new": true,
+     "f.out_count_10m": 0
+    }
+   },
+   "note": "SIM swap 10 min ago, new payee, 60000 >= 50000: decline and freeze"
+  },
+  {
+   "event": {
+    "session_id": "S-FRZ",
+    "seq": 4,
+    "received_at": "2026-12-10T22:11:00+06:00",
+    "ts": "2026-12-10T22:11:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 10,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 100000
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-FRZ",
+    "seq": 5,
+    "received_at": "2026-12-10T22:12:00+06:00",
+    "ts": "2026-12-10T22:12:00+06:00",
+    "type": "SALARY_CREDIT",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 500,
+    "source": "Employer Ltd"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 100500
+   },
+   "note": "money in is credited even into a frozen account"
+  },
+  {
+   "event": {
+    "session_id": "S-FRZ",
+    "seq": 6,
+    "received_at": "2026-12-10T22:13:00+06:00",
+    "ts": "2026-12-10T22:13:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 5,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 100500
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-FRZ",
+    "seq": 7,
+    "received_at": "2026-12-10T22:14:00+06:00",
+    "ts": "2026-12-10T22:14:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 5,
+    "agent_id": "G-1",
+    "geo": "Dhaka"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 100500
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-FRZ",
+    "seq": 8,
+    "received_at": "2026-12-10T22:15:00+06:00",
+    "ts": "2026-12-10T22:15:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": "2025-01-01"
+    },
+    "amount": 5
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 100500
+   },
+   "note": "even a tiny transfer to a known payee"
+  },
+  {
+   "event": {
+    "session_id": "S-FRZ",
+    "seq": 9,
+    "received_at": "2026-12-10T22:16:00+06:00",
+    "ts": "2026-12-10T22:16:00+06:00",
+    "type": "RULES_UPDATE",
+    "rules": {
+     "version": "F-2",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-FRZ",
+    "seq": 10,
+    "received_at": "2026-12-10T22:17:00+06:00",
+    "ts": "2026-12-10T22:17:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 10,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 100500
+   },
+   "note": "a new ruleset does not lift a freeze"
+  },
+  {
+   "event": {
+    "session_id": "S-FRZ",
+    "seq": 11,
+    "received_at": "2026-12-10T22:18:00+06:00",
+    "ts": "2026-12-10T22:18:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-2",
+     "segment": "GENERAL",
+     "age_band": "60+",
+     "avg_monthly_out": 0,
+     "home_geo": "Dhaka",
+     "account_age_days": 3650,
+     "last_active_days": 400
+    },
+    "account_id": "A-2",
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-1",
+     "bank": "Byte City Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    },
+    "amount": 1000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 19000,
+    "facts": {}
+   },
+   "note": "A-2 is not frozen; an approved INTERNAL transfer into frozen A-1 is credited"
+  },
+  {
+   "event": {
+    "session_id": "S-FRZ",
+    "seq": 12,
+    "received_at": "2026-12-10T22:19:00+06:00",
+    "ts": "2026-12-10T22:19:00+06:00",
+    "type": "REMITTANCE_IN",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 1,
+    "source_country": "AE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 101501
+   },
+   "note": "100500 + 1000 (internal) + 1"
+  },
+  {
+   "event": {
+    "session_id": "S-FRZ",
+    "seq": 13,
+    "received_at": "2026-12-10T22:20:00+06:00",
+    "ts": "2026-12-10T22:20:00+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 3,
+    "verdict": "LEGIT"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "a verdict cannot unfreeze"
+  },
+  {
+   "event": {
+    "session_id": "S-FRZ",
+    "seq": 14,
+    "received_at": "2026-12-10T22:21:00+06:00",
+    "ts": "2026-12-10T22:21:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 1,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 101501
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-FRZ",
+    "seq": 15,
+    "received_at": "2026-12-10T22:22:00+06:00",
+    "ts": "2026-12-10T22:22:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

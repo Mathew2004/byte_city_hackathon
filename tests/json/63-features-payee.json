@@ -1,0 +1,648 @@
+{
+ "night": "T-FEAT-PAYEE",
+ "path": "main",
+ "description": "Features keyed by the payee account; beneficiary adds; first_seen days on a Dhaka calendar; a FRAUD verdict on an approved transfer still marks its payee as a confirmed fraudster.",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-FPAY",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T05:30:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 100000
+      },
+      {
+       "account_id": "A-2",
+       "customer_id": "C-2",
+       "balance": 100000
+      },
+      {
+       "account_id": "A-3",
+       "customer_id": "C-3",
+       "balance": 100000
+      },
+      {
+       "account_id": "A-4",
+       "customer_id": "C-4",
+       "balance": 100000
+      }
+     ],
+     "rules": {
+      "version": "FP-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-PAY60",
+        "priority": 10,
+        "enabled": true,
+        "text": "Hold it for the analysts as mule activity and keep checking the rest when the number of different accounts that sent earlier transfers to the same payee account in the 60 minutes before this one (this one does not count) is 300 or more."
+       },
+       {
+        "id": "R-SCP60",
+        "priority": 20,
+        "enabled": true,
+        "text": "Hold it for the analysts as mule activity and keep checking the rest when the number of different accounts that sent transfers to the same payee account in the 60 minutes before this one (this one also counts if it qualifies) is 300 or more."
+       },
+       {
+        "id": "R-S15",
+        "priority": 30,
+        "enabled": true,
+        "text": "If the number of different accounts that sent transfers to the same payee account in the 15 minutes before this one (this one also counts if it qualifies) is more than 500, decline it as mule activity, and keep checking the rest."
+       },
+       {
+        "id": "R-CP30",
+        "priority": 40,
+        "enabled": true,
+        "text": "If the number of different accounts that sent transfers to the same payee account in the 30 minutes before this one (this one also counts if it qualifies) is 300 or more, hold it for the analysts as mule activity, and keep checking the rest."
+       },
+       {
+        "id": "R-RECENT",
+        "priority": 50,
+        "enabled": true,
+        "text": "If whether this is a transfer to a payee this customer has never paid before is false, and the number of days since the customer first paid this payee is 2 or less, hold it for the analysts as mule activity, and keep checking the rest."
+       },
+       {
+        "id": "R-BENEF",
+        "priority": 60,
+        "enabled": true,
+        "text": "If the number of full minutes since this customer last added this payee as a beneficiary is less than 15, hold it for the analysts as a social engineering scam, and keep checking the rest."
+       },
+       {
+        "id": "R-FRAUD",
+        "priority": 70,
+        "enabled": true,
+        "text": "If the bank's analysts have confirmed this payee as a fraudster, decline it as mule activity, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-FPAY",
+    "seq": 2,
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-M",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 1000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 99000,
+    "facts": {
+     "f.payers_60m": 0,
+     "f.senders_to_cp_60m": 1,
+     "f.senders_15m": 1,
+     "f.cp_senders_30m": 1,
+     "counterparty.is_new": true,
+     "counterparty.first_seen_days": null,
+     "counterparty.mins_since_beneficiary_add": null,
+     "counterparty.confirmed_fraud": false
+    }
+   },
+   "note": "the \"this one also counts\" features count the current sender"
+  },
+  {
+   "event": {
+    "session_id": "S-FPAY",
+    "seq": 3,
+    "received_at": "2026-12-10T22:05:00+06:00",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-2",
+     "segment": "GENERAL",
+     "age_band": "60+",
+     "avg_monthly_out": 0,
+     "home_geo": "Dhaka",
+     "account_age_days": 3650,
+     "last_active_days": 400
+    },
+    "account_id": "A-2",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-M",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 1000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 99000,
+    "facts": {
+     "f.payers_60m": 1,
+     "f.senders_to_cp_60m": 2,
+     "f.senders_15m": 2,
+     "f.cp_senders_30m": 2,
+     "counterparty.is_new": true,
+     "counterparty.first_seen_days": null,
+     "counterparty.mins_since_beneficiary_add": null,
+     "counterparty.confirmed_fraud": false
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-FPAY",
+    "seq": 4,
+    "received_at": "2026-12-10T22:10:00+06:00",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-M",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 1000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 98000,
+    "facts": {
+     "f.payers_60m": 2,
+     "f.senders_to_cp_60m": 2,
+     "f.senders_15m": 2,
+     "f.cp_senders_30m": 2,
+     "counterparty.is_new": true,
+     "counterparty.first_seen_days": null,
+     "counterparty.mins_since_beneficiary_add": null,
+     "counterparty.confirmed_fraud": false
+    }
+   },
+   "note": "A-1 sends again: distinct accounts, still 2"
+  },
+  {
+   "event": {
+    "session_id": "S-FPAY",
+    "seq": 5,
+    "received_at": "2026-12-10T22:12:00+06:00",
+    "ts": "2026-12-10T22:12:00+06:00",
+    "type": "BENEFICIARY_ADD",
+    "customer": {
+     "id": "C-3",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 5000,
+     "home_geo": "Khulna",
+     "account_age_days": 200,
+     "last_active_days": 0
+    },
+    "beneficiary": {
+     "account_id": "X-M",
+     "bank": "Eastern Bank",
+     "name": "Saved Payee"
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-FPAY",
+    "seq": 6,
+    "received_at": "2026-12-10T22:20:00+06:00",
+    "ts": "2026-12-10T22:20:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-3",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 5000,
+     "home_geo": "Khulna",
+     "account_age_days": 200,
+     "last_active_days": 0
+    },
+    "account_id": "A-3",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-M",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 2000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-BENEF"
+    ],
+    "actions": [],
+    "balance_after": 98000,
+    "facts": {
+     "f.payers_60m": 2,
+     "f.senders_to_cp_60m": 3,
+     "f.senders_15m": 3,
+     "f.cp_senders_30m": 3,
+     "counterparty.is_new": true,
+     "counterparty.first_seen_days": null,
+     "counterparty.mins_since_beneficiary_add": 8,
+     "counterparty.confirmed_fraud": false
+    }
+   },
+   "note": "15m [22:05, 22:20] includes A-2 at the edge; C-3 added X-M 8 minutes ago"
+  },
+  {
+   "event": {
+    "session_id": "S-FPAY",
+    "seq": 7,
+    "received_at": "2026-12-10T22:21:00+06:00",
+    "ts": "2026-12-10T22:21:00+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 2,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "seq 2 was approved, so no money moves, but X-M is now a confirmed fraudster"
+  },
+  {
+   "event": {
+    "session_id": "S-FPAY",
+    "seq": 8,
+    "received_at": "2026-12-10T22:22:00+06:00",
+    "ts": "2026-12-10T22:22:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-4",
+     "segment": "BUSINESS",
+     "age_band": "46-59",
+     "avg_monthly_out": 900000,
+     "home_geo": "Chattogram",
+     "account_age_days": 5000,
+     "last_active_days": 2
+    },
+    "account_id": "A-4",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-M",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 500
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-FRAUD"
+    ],
+    "actions": [],
+    "balance_after": 100000,
+    "facts": {
+     "f.payers_60m": 3,
+     "f.senders_to_cp_60m": 4,
+     "f.senders_15m": 3,
+     "f.cp_senders_30m": 4,
+     "counterparty.is_new": true,
+     "counterparty.first_seen_days": null,
+     "counterparty.mins_since_beneficiary_add": null,
+     "counterparty.confirmed_fraud": true
+    }
+   },
+   "note": "confirmed fraud payee: declined, no freeze; C-4 never added X-M as a beneficiary"
+  },
+  {
+   "event": {
+    "session_id": "S-FPAY",
+    "seq": 9,
+    "received_at": "2026-12-10T22:30:00+06:00",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-4",
+     "segment": "BUSINESS",
+     "age_band": "46-59",
+     "avg_monthly_out": 900000,
+     "home_geo": "Chattogram",
+     "account_age_days": 5000,
+     "last_active_days": 2
+    },
+    "account_id": "A-4",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-K",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": "2026-12-09"
+    },
+    "amount": 700
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-RECENT"
+    ],
+    "actions": [],
+    "balance_after": 99300,
+    "facts": {
+     "f.payers_60m": 0,
+     "f.senders_to_cp_60m": 1,
+     "f.senders_15m": 1,
+     "f.cp_senders_30m": 1,
+     "counterparty.is_new": false,
+     "counterparty.first_seen_days": 1,
+     "counterparty.mins_since_beneficiary_add": null,
+     "counterparty.confirmed_fraud": false
+    }
+   },
+   "note": "known payee first paid yesterday: 1 day"
+  },
+  {
+   "event": {
+    "session_id": "S-FPAY",
+    "seq": 10,
+    "received_at": "2026-12-10T23:15:00+06:00",
+    "ts": "2026-12-10T23:15:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-M",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 100
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-FRAUD"
+    ],
+    "actions": [],
+    "balance_after": 98000,
+    "facts": {
+     "f.payers_60m": 2,
+     "f.senders_to_cp_60m": 3,
+     "f.senders_15m": 1,
+     "f.cp_senders_30m": 1,
+     "counterparty.is_new": true,
+     "counterparty.first_seen_days": null,
+     "counterparty.mins_since_beneficiary_add": null,
+     "counterparty.confirmed_fraud": true
+    }
+   },
+   "note": "payers_60m [22:15, 23:15]: A-3 and A-4 (A-4 was declined; history counts every decision)"
+  },
+  {
+   "event": {
+    "session_id": "S-FPAY",
+    "seq": 11,
+    "received_at": "2026-12-10T23:20:00+06:00",
+    "ts": "2026-12-10T23:20:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-2",
+     "segment": "GENERAL",
+     "age_band": "60+",
+     "avg_monthly_out": 0,
+     "home_geo": "Dhaka",
+     "account_age_days": 3650,
+     "last_active_days": 400
+    },
+    "account_id": "A-2",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-Z",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": "2025-12-10"
+    },
+    "amount": 300
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 98700,
+    "facts": {
+     "f.payers_60m": 0,
+     "f.senders_to_cp_60m": 1,
+     "f.senders_15m": 1,
+     "f.cp_senders_30m": 1,
+     "counterparty.is_new": false,
+     "counterparty.first_seen_days": 365,
+     "counterparty.mins_since_beneficiary_add": null,
+     "counterparty.confirmed_fraud": false
+    }
+   },
+   "note": "first paid exactly one year ago: 365 days"
+  },
+  {
+   "event": {
+    "session_id": "S-FPAY",
+    "seq": 12,
+    "received_at": "2026-12-10T23:30:00+06:00",
+    "ts": "2026-12-10T23:30:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-3",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 5000,
+     "home_geo": "Khulna",
+     "account_age_days": 200,
+     "last_active_days": 0
+    },
+    "account_id": "A-3",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-T",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": "2026-12-10"
+    },
+    "amount": 400
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-RECENT"
+    ],
+    "actions": [],
+    "balance_after": 97600,
+    "facts": {
+     "f.payers_60m": 0,
+     "f.senders_to_cp_60m": 1,
+     "f.senders_15m": 1,
+     "f.cp_senders_30m": 1,
+     "counterparty.is_new": false,
+     "counterparty.first_seen_days": 0,
+     "counterparty.mins_since_beneficiary_add": null,
+     "counterparty.confirmed_fraud": false
+    }
+   },
+   "note": "first paid today: 0 days"
+  },
+  {
+   "event": {
+    "session_id": "S-FPAY",
+    "seq": 13,
+    "received_at": "2026-12-10T23:40:00+06:00",
+    "ts": "2026-12-10T23:40:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

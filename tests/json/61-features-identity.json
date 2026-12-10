@@ -1,0 +1,667 @@
+{
+ "night": "T-FEAT-ID",
+ "path": "main",
+ "description": "Login, device, SIM swap, password reset and device change features, keyed by customer or device. A feature whose key the event does not have (device on an MFS cash-out) is missing. A stop rule ends evaluation, but facts still cover every enabled rule.",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-FID",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T05:30:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 500000
+      },
+      {
+       "account_id": "A-2",
+       "customer_id": "C-2",
+       "balance": 10000
+      }
+     ],
+     "rules": {
+      "version": "FI-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-ATO-03",
+        "priority": 5,
+        "enabled": true,
+        "text": "If the customer has failed to log in 2 or more times in the 45 minutes before this event, and their SIM was swapped 60 minutes ago or less, hold it for the analysts as an account takeover, and keep checking the rest."
+       },
+       {
+        "id": "R-F20",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the customer has failed to log in 200 or more times in the 20 minutes before this event, hold it for the analysts as an account takeover, and keep checking the rest."
+       },
+       {
+        "id": "R-F30",
+        "priority": 11,
+        "enabled": true,
+        "text": "If the customer has failed to log in 200 or more times in the 30 minutes before this event, hold it for the analysts as an account takeover, and keep checking the rest."
+       },
+       {
+        "id": "R-F60",
+        "priority": 12,
+        "enabled": true,
+        "text": "If the customer has failed to log in 200 or more times in the 60 minutes before this event, hold it for the analysts as an account takeover, and keep checking the rest."
+       },
+       {
+        "id": "R-F25",
+        "priority": 13,
+        "enabled": true,
+        "text": "If the customer has failed to log in 200 or more times in the 25 minutes before this event, hold it for the analysts as an account takeover, and keep checking the rest."
+       },
+       {
+        "id": "R-MSF",
+        "priority": 14,
+        "enabled": true,
+        "text": "If the customer's latest failed login was more than 100000 minutes ago, hold it for the analysts as an account takeover, and keep checking the rest."
+       },
+       {
+        "id": "R-DORMANT",
+        "priority": 20,
+        "enabled": true,
+        "text": "The transfer is held for the analysts as a dormant reactivation when both the number of days since the customer was last active before tonight is 365 or more and either the amount as a percent of the customer's average monthly outgoing amount is more than 300 or the customer's latest successful login was more than 600 minutes ago. Don’t check any further rules."
+       },
+       {
+        "id": "R-DEVICES",
+        "priority": 30,
+        "enabled": true,
+        "text": "When the place this event was made from is something other than \"Dhaka\", and the number of different devices among the earlier logins of the same customer in the 60 minutes before this one is 200 or more, hold it for the analysts as an account takeover, and keep checking the rest."
+       },
+       {
+        "id": "R-DEVRISK",
+        "priority": 40,
+        "enabled": true,
+        "text": "Hold it for the analysts as an account takeover and keep checking the rest if any one of these holds: the number of earlier failed logins on the same device in the 30 minutes before this one is at least 500, the number of different customers among the earlier logins or transfers on the same device in the 60 minutes before this one is 300 or more, or the number of earlier transfers or MFS cash-outs of 10000 Taka or more on the same device in the 60 minutes before this one is 200 or more."
+       },
+       {
+        "id": "R-RESET",
+        "priority": 50,
+        "enabled": true,
+        "text": "If all of these hold: the method of the customer's latest earlier password reset is equal to \"NEVER_USED\", the customer's latest password reset was less than 20 minutes ago, and the bank's analysts have confirmed this payee as a fraudster, then decline it as a social engineering scam, freeze the account, and don't check any further rules."
+       },
+       {
+        "id": "R-COMBO",
+        "priority": 60,
+        "enabled": true,
+        "text": "Decline it as an account takeover and freeze the account when all of these hold: the customer's latest password reset was 30 minutes ago or less; either the customer's latest device change was 120 minutes ago or less or both the amount is 20000 Taka or more and the number of full minutes since this customer last added this payee as a beneficiary is less than 15; and it is not the case that the customer's segment is one of \"BUSINESS\", \"SALARIED\". Once that matches, don't check any further rules."
+       },
+       {
+        "id": "R-BILLS",
+        "priority": 70,
+        "enabled": true,
+        "text": "If any one of these holds: both the number of earlier bill payments from the same account in the 20 minutes before this one is more than 200 and the kind of bill is one of \"ELECTRICITY\", \"GAS\"; or the total amount of the earlier transfers or logins of the same customer in the 60 minutes before this one is 300000000 Taka or more; then hold it for the analysts with no fraud reason, and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-FID",
+    "seq": 2,
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-FID",
+    "seq": 3,
+    "received_at": "2026-12-10T22:05:00+06:00",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-FID",
+    "seq": 4,
+    "received_at": "2026-12-10T22:10:00+06:00",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-2",
+    "geo": "Dhaka",
+    "success": true
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-FID",
+    "seq": 5,
+    "received_at": "2026-12-10T22:12:00+06:00",
+    "ts": "2026-12-10T22:12:00+06:00",
+    "type": "PASSWORD_RESET",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-2",
+    "method": "SMS_OTP"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-FID",
+    "seq": 6,
+    "received_at": "2026-12-10T22:15:00+06:00",
+    "ts": "2026-12-10T22:15:00+06:00",
+    "type": "SIM_SWAP",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-FID",
+    "seq": 7,
+    "received_at": "2026-12-10T22:20:00+06:00",
+    "ts": "2026-12-10T22:20:00+06:00",
+    "type": "DEVICE_CHANGE",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "old_device_id": "D-1",
+    "new_device_id": "D-3"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-FID",
+    "seq": 8,
+    "received_at": "2026-12-10T22:21:00+06:00",
+    "ts": "2026-12-10T22:21:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-2",
+     "segment": "GENERAL",
+     "age_band": "60+",
+     "avg_monthly_out": 0,
+     "home_geo": "Dhaka",
+     "account_age_days": 3650,
+     "last_active_days": 400
+    },
+    "device_id": "D-3",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-FID",
+    "seq": 9,
+    "received_at": "2026-12-10T22:25:00+06:00",
+    "ts": "2026-12-10T22:25:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-3",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 12000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-ATO-03"
+    ],
+    "actions": [],
+    "balance_after": 488000,
+    "facts": {
+     "f.failed_logins_45m": 2,
+     "f.mins_since_sim_swap": 10,
+     "f.failed_logins_20m": 1,
+     "f.failed_logins_30m": 2,
+     "f.failed_logins_60m": 2,
+     "f.failed_25m": 2,
+     "f.mins_since_fail": 20,
+     "txn.amount_pct_of_monthly_avg": 40,
+     "f.mins_since_login": 15,
+     "f.devices_60m": 2,
+     "f.dev_fail_30m": 1,
+     "f.dev_people_60m": 1,
+     "f.dev_big_60m": 0,
+     "f.last_reset_method": "SMS_OTP",
+     "f.mins_since_reset": 13,
+     "counterparty.confirmed_fraud": false,
+     "f.mins_since_device_change": 5,
+     "counterparty.mins_since_beneficiary_add": null,
+     "f.bills_20m": 0,
+     "f.cust_amt_60m": 0
+    }
+   },
+   "note": "failed logins at 22:01 and 22:05; 20m [22:05, 22:25] keeps only the edge one. D-3 saw one failed login (C-2). C-1 logins used D-1 and D-2. R-ATO-03 matches (2 failures, SIM 10 min ago). R-COMBO does not: C-1 is SALARIED."
+  },
+  {
+   "event": {
+    "session_id": "S-FID",
+    "seq": 10,
+    "received_at": "2026-12-10T22:26:00+06:00",
+    "ts": "2026-12-10T22:26:00+06:00",
+    "type": "PASSWORD_RESET",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-3",
+    "method": "CALL_CENTER"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-FID",
+    "seq": 11,
+    "received_at": "2026-12-10T22:30:00+06:00",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-3",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-FID",
+    "seq": 12,
+    "received_at": "2026-12-10T22:46:00+06:00",
+    "ts": "2026-12-10T22:46:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-2",
+     "segment": "GENERAL",
+     "age_band": "60+",
+     "avg_monthly_out": 0,
+     "home_geo": "Dhaka",
+     "account_age_days": 3650,
+     "last_active_days": 400
+    },
+    "account_id": "A-2",
+    "rail": "NPSB",
+    "device_id": "D-3",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 3000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "DORMANT_REACTIVATION"
+    ],
+    "matched_rules": [
+     "R-DORMANT"
+    ],
+    "actions": [],
+    "balance_after": 7000,
+    "facts": {
+     "f.failed_logins_45m": 1,
+     "f.mins_since_sim_swap": null,
+     "f.failed_logins_20m": 0,
+     "f.failed_logins_30m": 1,
+     "f.failed_logins_60m": 1,
+     "f.failed_25m": 1,
+     "f.mins_since_fail": 25,
+     "txn.amount_pct_of_monthly_avg": 300000,
+     "f.mins_since_login": null,
+     "f.devices_60m": 1,
+     "f.dev_fail_30m": 2,
+     "f.dev_people_60m": 2,
+     "f.dev_big_60m": 1,
+     "f.last_reset_method": null,
+     "f.mins_since_reset": null,
+     "counterparty.confirmed_fraud": false,
+     "f.mins_since_device_change": null,
+     "counterparty.mins_since_beneficiary_add": null,
+     "f.bills_20m": 0,
+     "f.cust_amt_60m": 0
+    }
+   },
+   "note": "C-2: avg_monthly_out 0 so pct = floor(3000*100/max(1,0)) = 300000; last active 400 days: R-DORMANT matches and stops. C-2 failed at 22:21 = edge of the 25m window. D-3: failed logins of C-2 (22:21) and C-1 (22:30); people C-2 and C-1; one big transfer (12000)."
+  },
+  {
+   "event": {
+    "session_id": "S-FID",
+    "seq": 13,
+    "received_at": "2026-12-10T23:05:00+06:00",
+    "ts": "2026-12-10T23:05:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 2000,
+    "agent_id": "G-1",
+    "geo": "Dhaka"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 486000,
+    "facts": {
+     "f.failed_logins_45m": 1,
+     "f.mins_since_sim_swap": 50,
+     "f.failed_logins_20m": 0,
+     "f.failed_logins_30m": 0,
+     "f.failed_logins_60m": 2,
+     "f.failed_25m": 0,
+     "f.mins_since_fail": 35,
+     "txn.amount_pct_of_monthly_avg": 6,
+     "f.mins_since_login": 55,
+     "f.devices_60m": 3,
+     "f.dev_fail_30m": null,
+     "f.dev_people_60m": null,
+     "f.dev_big_60m": null,
+     "f.last_reset_method": "CALL_CENTER",
+     "f.mins_since_reset": 39,
+     "counterparty.confirmed_fraud": null,
+     "f.mins_since_device_change": 45,
+     "counterparty.mins_since_beneficiary_add": null,
+     "f.bills_20m": 0,
+     "f.cust_amt_60m": 12000
+    }
+   },
+   "note": "an MFS cash-out has no device_id: every device feature is missing (null). confirmed_fraud and mins_since_beneficiary_add apply to transfers only. 60m [22:05, 23:05]: failures at 22:05 (edge) and 22:30; devices D-1 (22:05), D-2, D-3. cust_amt_60m sums the 12000 transfer."
+  },
+  {
+   "event": {
+    "session_id": "S-FID",
+    "seq": 14,
+    "received_at": "2026-12-10T23:40:00+06:00",
+    "ts": "2026-12-10T23:40:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-3",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": "2026-11-01"
+    },
+    "amount": 1000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 485000,
+    "facts": {
+     "f.failed_logins_45m": 0,
+     "f.mins_since_sim_swap": 85,
+     "f.failed_logins_20m": 0,
+     "f.failed_logins_30m": 0,
+     "f.failed_logins_60m": 0,
+     "f.failed_25m": 0,
+     "f.mins_since_fail": 70,
+     "txn.amount_pct_of_monthly_avg": 3,
+     "f.mins_since_login": 90,
+     "f.devices_60m": 0,
+     "f.dev_fail_30m": 0,
+     "f.dev_people_60m": 0,
+     "f.dev_big_60m": 0,
+     "f.last_reset_method": "CALL_CENTER",
+     "f.mins_since_reset": 74,
+     "counterparty.confirmed_fraud": false,
+     "f.mins_since_device_change": 80,
+     "counterparty.mins_since_beneficiary_add": null,
+     "f.bills_20m": 0,
+     "f.cust_amt_60m": 0
+    }
+   },
+   "note": "every window has moved past the earlier events; \"since\" features keep counting"
+  },
+  {
+   "event": {
+    "session_id": "S-FID",
+    "seq": 15,
+    "received_at": "2026-12-10T23:50:00+06:00",
+    "ts": "2026-12-10T23:50:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

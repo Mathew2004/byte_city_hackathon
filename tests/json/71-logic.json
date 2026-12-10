@@ -1,0 +1,341 @@
+{
+ "night": "T-LOGIC",
+ "path": "main",
+ "description": "\"it is not the case that either A or B\" = not(any(A, B)); an empty all is true; an empty any and an empty in are false.",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-LOGIC",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T05:30:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 100000
+      },
+      {
+       "account_id": "A-3",
+       "customer_id": "C-3",
+       "balance": 100000
+      }
+     ],
+     "rules": {
+      "version": "LG-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-ALL0",
+        "priority": 20,
+        "enabled": true,
+        "text": "If all of an empty list of conditions are met, which is always true, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "R-ANY0",
+        "priority": 30,
+        "enabled": true,
+        "text": "Decline it with no fraud reason and don't check any further rules if any one of an empty list of conditions is met, which is never true."
+       },
+       {
+        "id": "R-IN0",
+        "priority": 40,
+        "enabled": true,
+        "text": "If the transfer rail is one of an empty list of values, which is never true, approve it with no fraud reason, and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-LOGIC",
+    "seq": 2,
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 9000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "R-ALL0"
+    ],
+    "actions": [],
+    "balance_after": 91000,
+    "facts": {}
+   },
+   "note": "an empty all is true; an empty any and an empty in are false"
+  },
+  {
+   "event": {
+    "session_id": "S-LOGIC",
+    "seq": 3,
+    "received_at": "2026-12-10T22:02:00+06:00",
+    "ts": "2026-12-10T22:02:00+06:00",
+    "type": "RULES_UPDATE",
+    "rules": {
+     "version": "LG-2",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "R-NOT",
+       "priority": 10,
+       "enabled": true,
+       "text": "If it is not the case that either the customer's segment is something other than \"STUDENT\" or the amount is less than 5000 Taka, hold it for the analysts as mule activity, and keep checking the rest."
+      }
+     ]
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-LOGIC",
+    "seq": 4,
+    "received_at": "2026-12-10T22:03:00+06:00",
+    "ts": "2026-12-10T22:03:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-3",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 5000,
+     "home_geo": "Khulna",
+     "account_age_days": 200,
+     "last_active_days": 0
+    },
+    "account_id": "A-3",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 4000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 96000,
+    "facts": {}
+   },
+   "note": "a student sending less than 5000: the inner any is true, so not(...) is false"
+  },
+  {
+   "event": {
+    "session_id": "S-LOGIC",
+    "seq": 5,
+    "received_at": "2026-12-10T22:04:00+06:00",
+    "ts": "2026-12-10T22:04:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-3",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 5000,
+     "home_geo": "Khulna",
+     "account_age_days": 200,
+     "last_active_days": 0
+    },
+    "account_id": "A-3",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 6000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-NOT"
+    ],
+    "actions": [],
+    "balance_after": 90000,
+    "facts": {}
+   },
+   "note": "a student sending 6000: both inner conditions false, not(...) true"
+  },
+  {
+   "event": {
+    "session_id": "S-LOGIC",
+    "seq": 6,
+    "received_at": "2026-12-10T22:05:00+06:00",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-3",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 5000,
+     "home_geo": "Khulna",
+     "account_age_days": 200,
+     "last_active_days": 0
+    },
+    "account_id": "A-3",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 5000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-NOT"
+    ],
+    "actions": [],
+    "balance_after": 85000,
+    "facts": {}
+   },
+   "note": "5000 is not less than 5000"
+  },
+  {
+   "event": {
+    "session_id": "S-LOGIC",
+    "seq": 7,
+    "received_at": "2026-12-10T22:06:00+06:00",
+    "ts": "2026-12-10T22:06:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 6000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 85000,
+    "facts": {}
+   },
+   "note": "not a student: the inner any is true"
+  },
+  {
+   "event": {
+    "session_id": "S-LOGIC",
+    "seq": 8,
+    "received_at": "2026-12-10T22:07:00+06:00",
+    "ts": "2026-12-10T22:07:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

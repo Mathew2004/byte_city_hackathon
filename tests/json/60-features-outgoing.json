@@ -1,0 +1,634 @@
+{
+ "night": "T-FEAT-OUT",
+ "path": "main",
+ "description": "Counts, sums, max and \"minutes since\" over outgoing payments (transfers, MFS cash-outs, card payments, bill payments) of the same account. Windows are [t-W, t], both ends included; events exactly W minutes earlier count. No rule ever matches: only the facts are graded.",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-FOUT",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T05:30:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 1000000
+      }
+     ],
+     "rules": {
+      "version": "FO-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-OC10",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the account has already made 600 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, hold it for the analysts as mule activity, and keep checking the rest."
+       },
+       {
+        "id": "R-OC30",
+        "priority": 20,
+        "enabled": true,
+        "text": "If the account has already made 600 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 30 minutes before this one, hold it for the analysts as mule activity, and keep checking the rest."
+       },
+       {
+        "id": "R-OC60",
+        "priority": 30,
+        "enabled": true,
+        "text": "If the account has already made 600 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 60 minutes before this one, hold it for the analysts as mule activity, and keep checking the rest."
+       },
+       {
+        "id": "R-OS15",
+        "priority": 40,
+        "enabled": true,
+        "text": "Decline it as mule activity when the sum of the amounts of the earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 15 minutes before this one (not counting this one) is more than 900000000 Taka. Keep checking the rest."
+       },
+       {
+        "id": "R-OS30",
+        "priority": 50,
+        "enabled": true,
+        "text": "Decline it as mule activity when the sum of the amounts of the earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one (not counting this one) is more than 900000000 Taka. Keep checking the rest."
+       },
+       {
+        "id": "R-OS30I",
+        "priority": 60,
+        "enabled": true,
+        "text": "Decline it as mule activity when the sum of the amounts of the outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one (counting this one too) is 900000000 Taka or more. Keep checking the rest."
+       },
+       {
+        "id": "R-OS90",
+        "priority": 70,
+        "enabled": true,
+        "text": "Decline it as mule activity when the sum of the amounts of the earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 90 minutes before this one (not counting this one) is more than 900000000 Taka. Keep checking the rest."
+       },
+       {
+        "id": "R-MSO",
+        "priority": 80,
+        "enabled": true,
+        "text": "If the account's latest earlier outgoing payment (transfers, MFS cash-outs, card payments or bill payments) was more than 100000 minutes ago, hold it for the analysts as mule activity, and keep checking the rest."
+       },
+       {
+        "id": "R-TRMAX",
+        "priority": 90,
+        "enabled": true,
+        "text": "If the largest amount among the earlier transfers from the same account in the 60 minutes before this one is more than 750000000 Taka, hold it for the analysts as mule activity, and keep checking the rest."
+       },
+       {
+        "id": "R-NEWSUM",
+        "priority": 100,
+        "enabled": true,
+        "text": "If the sum of the amounts of the earlier transfers from the same account to payees never paid before in the 90 minutes before this one is 100000000 Taka or more, hold it for the analysts as mule activity, and keep checking the rest."
+       },
+       {
+        "id": "R-BAL",
+        "priority": 110,
+        "enabled": true,
+        "text": "If the balance the customer could still spend from the account just before this event is less than -5 Taka, decline it with no fraud reason, and don't check any further rules."
+       },
+       {
+        "id": "R-PCT",
+        "priority": 120,
+        "enabled": true,
+        "text": "If the amount as a percent of the customer's average monthly outgoing amount is more than 300000, hold it for the analysts as a dormant reactivation, and keep checking the rest."
+       },
+       {
+        "id": "R-HOUR",
+        "priority": 130,
+        "enabled": true,
+        "text": "Hold it for the analysts with no fraud reason and keep checking the rest when the hour on a Dhaka clock is one of 0, 1, 2, 3 or 4."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-FOUT",
+    "seq": 2,
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 1000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 999000,
+    "facts": {
+     "f.out_count_10m": 0,
+     "f.out_count_30m": 0,
+     "f.out_cnt_60m": 0,
+     "f.out_sum_15m": 0,
+     "f.out_sum_30m": 0,
+     "f.out_sum_30m_inc": 1000,
+     "f.out_sum_90m": 0,
+     "f.mins_since_out": null,
+     "f.tr_max_60m": null,
+     "f.out_new_sum_90m": 0,
+     "account.balance": 1000000,
+     "txn.amount_pct_of_monthly_avg": 3,
+     "txn.hour": 22
+    }
+   },
+   "note": "nothing earlier; out_sum_30m_inc counts this bill; pct = floor(1000*100/30000) = 3"
+  },
+  {
+   "event": {
+    "session_id": "S-FOUT",
+    "seq": 3,
+    "received_at": "2026-12-10T22:05:00+06:00",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 2000,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 997000,
+    "facts": {
+     "f.out_count_10m": 1,
+     "f.out_count_30m": 1,
+     "f.out_cnt_60m": 1,
+     "f.out_sum_15m": 1000,
+     "f.out_sum_30m": 1000,
+     "f.out_sum_30m_inc": 3000,
+     "f.out_sum_90m": 1000,
+     "f.mins_since_out": 4,
+     "f.tr_max_60m": null,
+     "f.out_new_sum_90m": 0,
+     "account.balance": 999000,
+     "txn.amount_pct_of_monthly_avg": 6,
+     "txn.hour": 22
+    }
+   },
+   "note": "one earlier bill at 22:01, 4 minutes ago; pct = floor(6.66) = 6"
+  },
+  {
+   "event": {
+    "session_id": "S-FOUT",
+    "seq": 4,
+    "received_at": "2026-12-10T22:11:00+06:00",
+    "ts": "2026-12-10T22:11:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 3000,
+    "agent_id": "G-1",
+    "geo": "Dhaka",
+    "memo": "loan pls"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 994000,
+    "facts": {
+     "f.out_count_10m": 2,
+     "f.out_count_30m": 2,
+     "f.out_cnt_60m": 2,
+     "f.out_sum_15m": 3000,
+     "f.out_sum_30m": 3000,
+     "f.out_sum_30m_inc": 6000,
+     "f.out_sum_90m": 3000,
+     "f.mins_since_out": 6,
+     "f.tr_max_60m": null,
+     "f.out_new_sum_90m": 0,
+     "account.balance": 997000,
+     "txn.amount_pct_of_monthly_avg": 10,
+     "txn.hour": 22
+    }
+   },
+   "note": "10-minute window [22:01, 22:11] includes the bill at exactly 22:01"
+  },
+  {
+   "event": {
+    "session_id": "S-FOUT",
+    "seq": 5,
+    "received_at": "2026-12-10T22:11:30+06:00",
+    "ts": "2026-12-10T22:11:30+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 4000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 990000,
+    "facts": {
+     "f.out_count_10m": 2,
+     "f.out_count_30m": 3,
+     "f.out_cnt_60m": 3,
+     "f.out_sum_15m": 6000,
+     "f.out_sum_30m": 6000,
+     "f.out_sum_30m_inc": 10000,
+     "f.out_sum_90m": 6000,
+     "f.mins_since_out": 0,
+     "f.tr_max_60m": null,
+     "f.out_new_sum_90m": 0,
+     "account.balance": 994000,
+     "txn.amount_pct_of_monthly_avg": 13,
+     "txn.hour": 22
+    }
+   },
+   "note": "[22:01:30, 22:11:30] excludes the 22:01:00 bill; 30 s since the cash-out rounds down to 0"
+  },
+  {
+   "event": {
+    "session_id": "S-FOUT",
+    "seq": 6,
+    "received_at": "2026-12-10T22:12:00+06:00",
+    "ts": "2026-12-10T22:12:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "success": true
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "a login is not an outgoing payment"
+  },
+  {
+   "event": {
+    "session_id": "S-FOUT",
+    "seq": 7,
+    "received_at": "2026-12-10T22:15:00+06:00",
+    "ts": "2026-12-10T22:15:00+06:00",
+    "type": "SALARY_CREDIT",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 500,
+    "source": "Employer Ltd"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 990500
+   },
+   "note": "money in is not an outgoing payment"
+  },
+  {
+   "event": {
+    "session_id": "S-FOUT",
+    "seq": 8,
+    "received_at": "2026-12-10T22:21:00+06:00",
+    "ts": "2026-12-10T22:21:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-K",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": "2026-12-01"
+    },
+    "amount": 5000,
+    "memo": "URGENT"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 985500,
+    "facts": {
+     "f.out_count_10m": 2,
+     "f.out_count_30m": 4,
+     "f.out_cnt_60m": 4,
+     "f.out_sum_15m": 7000,
+     "f.out_sum_30m": 10000,
+     "f.out_sum_30m_inc": 15000,
+     "f.out_sum_90m": 10000,
+     "f.mins_since_out": 9,
+     "f.tr_max_60m": 4000,
+     "f.out_new_sum_90m": 4000,
+     "account.balance": 990500,
+     "txn.amount_pct_of_monthly_avg": 16,
+     "txn.hour": 22
+    }
+   },
+   "note": "10m [22:11, 22:21]: cash-out at 22:11:00 (edge) and transfer; 15m [22:06, 22:21]: 3000 + 4000; tr_max and out_new_sum see the new-payee transfer of 4000"
+  },
+  {
+   "event": {
+    "session_id": "S-FOUT",
+    "seq": 9,
+    "received_at": "2026-12-10T22:31:00+06:00",
+    "ts": "2026-12-10T22:31:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 100,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 985400,
+    "facts": {
+     "f.out_count_10m": 1,
+     "f.out_count_30m": 5,
+     "f.out_cnt_60m": 5,
+     "f.out_sum_15m": 5000,
+     "f.out_sum_30m": 15000,
+     "f.out_sum_30m_inc": 15100,
+     "f.out_sum_90m": 15000,
+     "f.mins_since_out": 10,
+     "f.tr_max_60m": 5000,
+     "f.out_new_sum_90m": 4000,
+     "account.balance": 985500,
+     "txn.amount_pct_of_monthly_avg": 0,
+     "txn.hour": 22
+    }
+   },
+   "note": "30m [22:01, 22:31] includes the 22:01 bill at the edge; the known-payee 5000 is not in out_new_sum_90m"
+  },
+  {
+   "event": {
+    "session_id": "S-FOUT",
+    "seq": 10,
+    "received_at": "2026-12-10T23:01:00+06:00",
+    "ts": "2026-12-10T23:01:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "amount": 6000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 979400,
+    "facts": {
+     "f.out_count_10m": 0,
+     "f.out_count_30m": 1,
+     "f.out_cnt_60m": 6,
+     "f.out_sum_15m": 0,
+     "f.out_sum_30m": 100,
+     "f.out_sum_30m_inc": 6100,
+     "f.out_sum_90m": 15100,
+     "f.mins_since_out": 30,
+     "f.tr_max_60m": 5000,
+     "f.out_new_sum_90m": 4000,
+     "account.balance": 985400,
+     "txn.amount_pct_of_monthly_avg": 20,
+     "txn.hour": 23
+    }
+   },
+   "note": "60m [22:01, 23:01]: all six earlier payments, the first one at the edge; this transfer is not counted in its own out_new_sum_90m"
+  },
+  {
+   "event": {
+    "session_id": "S-FOUT",
+    "seq": 11,
+    "received_at": "2026-12-10T23:31:00+06:00",
+    "ts": "2026-12-10T23:31:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 7000,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 972400,
+    "facts": {
+     "f.out_count_10m": 0,
+     "f.out_count_30m": 1,
+     "f.out_cnt_60m": 2,
+     "f.out_sum_15m": 0,
+     "f.out_sum_30m": 6000,
+     "f.out_sum_30m_inc": 13000,
+     "f.out_sum_90m": 21100,
+     "f.mins_since_out": 30,
+     "f.tr_max_60m": 6000,
+     "f.out_new_sum_90m": 10000,
+     "account.balance": 979400,
+     "txn.amount_pct_of_monthly_avg": 23,
+     "txn.hour": 23
+    }
+   },
+   "note": "90m [22:01, 23:31]: every payment of the night (21100); out_new_sum_90m = 4000 + 6000"
+  },
+  {
+   "event": {
+    "session_id": "S-FOUT",
+    "seq": 12,
+    "received_at": "2026-12-10T23:40:00+06:00",
+    "ts": "2026-12-10T23:40:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

@@ -40,6 +40,7 @@ Docker: `docker build -t night-watch . && docker run -p 3000:3000 night-watch`.
 |---|---|
 | `npm test` | 39 tests: validation codes, ordering and gap timeout, duplicates, ledger, holds, verdicts, freezes, every feature at its window edges, operators, HTTP layer, compiler post-checks, built-in parser |
 | `node tools/replay.js <url> problem_set/Night_Watch_Night_0.json [session-id]` | Replays a night file over HTTP and compares every graded field |
+| `npm run test:scenarios` (`NIGHT_WATCH_URL=<url>` for a deployed service) | Replays the 20 hand-checked nights in `tests/json/` plus Night 0 over HTTP, concurrently, and reports every graded field that differs (build them with `npm run scenarios:build`) |
 | `node tools/smoke.js <url> [nights]` | Several nights at once: 30-request bursts, duplicates, payload mismatch, lost event and late copy, bad requests |
 | `node --env-file=.env tools/llm_bench.js [parallel] [blind\|ours\|all]` | Rule compiler accuracy and latency on 125 labelled rule texts (71 written blind from the PDFs) |
 | `node tools/stress_llm.js <url> [nights] [rules]` | Many nights starting at once with uncached rule texts; times SESSION_START and the first payment |

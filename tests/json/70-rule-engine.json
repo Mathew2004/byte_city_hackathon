@@ -1,0 +1,521 @@
+{
+ "night": "T-ENGINE",
+ "path": "main",
+ "description": "Priority order, ties by id in code-point order (upper case before lower case), disabled rules skipped (and their facts not reported), stop rules, a non-APPROVE default, type-strict comparisons, undefined facts, numbers above 32 bits.",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-ENG",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T05:30:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 30000000000
+      }
+     ],
+     "rules": {
+      "version": "E-1",
+      "default": {
+       "decision": "HOLD",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-a",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the amount is 5000000000 Taka or more, hold it for the analysts as mule activity, and keep checking the rest."
+       },
+       {
+        "id": "R-B",
+        "priority": 10,
+        "enabled": true,
+        "text": "Hold it for the analysts as an account takeover and keep checking the rest when the amount is more than 250000 Taka."
+       },
+       {
+        "id": "R-STOP",
+        "priority": 8,
+        "enabled": true,
+        "text": "If the amount is 9000000000 Taka or more, approve it with no fraud reason, and don't check any further rules."
+       },
+       {
+        "id": "R-OFF",
+        "priority": 1,
+        "enabled": false,
+        "text": "If all of an empty list of conditions are met, which is always true, decline it as an account takeover, freeze the account, and don't check any further rules."
+       },
+       {
+        "id": "R-BOOL",
+        "priority": -5,
+        "enabled": true,
+        "text": "If whether this is a transfer to a payee the customer has never paid before equals the number 1, decline it as an account takeover, and don't check any further rules."
+       },
+       {
+        "id": "R-RISK",
+        "priority": 6,
+        "enabled": true,
+        "text": "If the customer's risk score is 80 or more, decline it as an account takeover, freeze the account, and don't check any further rules."
+       },
+       {
+        "id": "R-STR",
+        "priority": 7,
+        "enabled": true,
+        "text": "Hold it for the analysts with no fraud reason and keep checking the rest when the amount is equal to the string \"7000\"."
+       },
+       {
+        "id": "R-F50",
+        "priority": 9,
+        "enabled": true,
+        "text": "If the customer has failed to log in 3 or more times in the 50 minutes before this event, hold it for the analysts as an account takeover, and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ENG",
+    "seq": 2,
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    },
+    "amount": 7000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 29999993000,
+    "facts": {
+     "counterparty.is_new": false
+    }
+   },
+   "note": "nothing matches (\"7000\" the string is not 7000; false is not the number 1; risk score and a 50-minute window are not defined; R-OFF is disabled): the default HOLD/NONE applies"
+  },
+  {
+   "event": {
+    "session_id": "S-ENG",
+    "seq": 3,
+    "received_at": "2026-12-10T22:02:00+06:00",
+    "ts": "2026-12-10T22:02:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 300000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-B"
+    ],
+    "actions": [],
+    "balance_after": 29999693000,
+    "facts": {
+     "counterparty.is_new": null
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ENG",
+    "seq": 4,
+    "received_at": "2026-12-10T22:03:00+06:00",
+    "ts": "2026-12-10T22:03:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 6000000000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER",
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-B",
+     "R-a"
+    ],
+    "actions": [],
+    "balance_after": 23999693000,
+    "facts": {
+     "counterparty.is_new": null
+    }
+   },
+   "note": "same priority 10: \"R-B\" comes before \"R-a\" in code-point order"
+  },
+  {
+   "event": {
+    "session_id": "S-ENG",
+    "seq": 5,
+    "received_at": "2026-12-10T22:04:00+06:00",
+    "ts": "2026-12-10T22:04:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 9000000000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "R-STOP"
+    ],
+    "actions": [],
+    "balance_after": 14999693000,
+    "facts": {
+     "counterparty.is_new": null
+    }
+   },
+   "note": "R-STOP (priority 8) matches and stops: R-a and R-B are never evaluated"
+  },
+  {
+   "event": {
+    "session_id": "S-ENG",
+    "seq": 6,
+    "received_at": "2026-12-10T22:05:00+06:00",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "type": "RULES_UPDATE",
+    "rules": {
+     "version": "E-2",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "R-STOP",
+       "priority": 8,
+       "enabled": false,
+       "text": "If the amount is 9000000000 Taka or more, approve it with no fraud reason, and don't check any further rules."
+      },
+      {
+       "id": "R-B",
+       "priority": 30,
+       "enabled": true,
+       "text": "Hold it for the analysts as an account takeover and keep checking the rest when the amount is more than 250000 Taka."
+      },
+      {
+       "id": "R-a",
+       "priority": 20,
+       "enabled": true,
+       "text": "If the amount is 5000000000 Taka or more, hold it for the analysts as mule activity, and keep checking the rest."
+      }
+     ]
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ENG",
+    "seq": 7,
+    "received_at": "2026-12-10T22:06:00+06:00",
+    "ts": "2026-12-10T22:06:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 9000000000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY",
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-a",
+     "R-B"
+    ],
+    "actions": [],
+    "balance_after": 5999693000,
+    "facts": {}
+   },
+   "note": "R-STOP now disabled; R-a (20) before R-B (30). No rule of E-2 reads a non-event fact: facts is empty"
+  },
+  {
+   "event": {
+    "session_id": "S-ENG",
+    "seq": 8,
+    "received_at": "2026-12-10T22:07:00+06:00",
+    "ts": "2026-12-10T22:07:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 1000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 5999692000,
+    "facts": {}
+   },
+   "note": "E-2 default APPROVE"
+  },
+  {
+   "event": {
+    "session_id": "S-ENG",
+    "seq": 9,
+    "received_at": "2026-12-10T22:08:00+06:00",
+    "ts": "2026-12-10T22:08:00+06:00",
+    "type": "RULES_UPDATE",
+    "rules": {
+     "version": "E-3",
+     "default": {
+      "decision": "DECLINE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ENG",
+    "seq": 10,
+    "received_at": "2026-12-10T22:09:00+06:00",
+    "ts": "2026-12-10T22:09:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 1,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 5999692000,
+    "facts": {}
+   },
+   "note": "default DECLINE: no money moves, no freeze"
+  },
+  {
+   "event": {
+    "session_id": "S-ENG",
+    "seq": 11,
+    "received_at": "2026-12-10T22:10:00+06:00",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "type": "SALARY_CREDIT",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 5,
+    "source": "Employer Ltd"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 5999692005
+   },
+   "note": "money in skips the rules"
+  },
+  {
+   "event": {
+    "session_id": "S-ENG",
+    "seq": 12,
+    "received_at": "2026-12-10T22:11:00+06:00",
+    "ts": "2026-12-10T22:11:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 1,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 5999692005,
+    "facts": {}
+   },
+   "note": "not frozen"
+  },
+  {
+   "event": {
+    "session_id": "S-ENG",
+    "seq": 13,
+    "received_at": "2026-12-10T22:12:00+06:00",
+    "ts": "2026-12-10T22:12:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}
