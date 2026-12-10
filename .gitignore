@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+.DS_Store
+
+# Logs (LOG_FILE, npm debug logs, replay output)
+logs/
+*.log
+npm-debug.log*
+
+# Local Claude Code state
+.claude/settings.local.json
+.claude/.cc-writes/

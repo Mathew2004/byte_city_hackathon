@@ -1,0 +1,31 @@
+{
+  "name": "byte-city-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "build": "esbuild src/server.js src/migrate.js --bundle --platform=node --target=node24 --format=cjs --keep-names --legal-comments=none --external:pg-native --outdir=dist --out-extension:.js=.cjs",
+    "test": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "coverage": "vitest run --project unit --coverage",
+    "db:generate": "drizzle-kit generate",
+    "db:check": "drizzle-kit check",
+    "db:migrate": "node src/migrate.js"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "drizzle-kit": "^0.31.11",
+    "esbuild": "^0.28.2",
+    "vitest": "^5.1.2"
+  }
+}
