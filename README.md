@@ -63,7 +63,8 @@ Deployment rules and environment variables are in [DEPLOY.md](DEPLOY.md).
 
 - **Claude Code** (Anthropic): reading the problem documents, planning, writing and testing the code.
 - **ChatGPT** (OpenAI): first summary of the problem (`PROBLEM.md`) and the initial agent instructions.
-- **Claude models through the Anthropic API / OpenRouter**: used by the running service to
+- **Puku AI**: AI coding assistant used during development.
+- **Claude Haiku 5.5 through OpenRouter** (or the Anthropic API): used by the running service to
   translate English rule texts into compiled rules.
 
 ## Credits
