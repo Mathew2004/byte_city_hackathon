@@ -45,6 +45,18 @@ Fest 2K27, Mission 01): an HTTPS service with `GET /health` and `POST /decide`.
 - **Never crash and never return 5xx.** The process does not exit on an unexpected error.
 - The LLM API key comes only from an environment variable. Never commit or log it.
 
+## Deployment (live, owned by Shirshen)
+
+- Production: **https://byte-city.shirshen.me** (nginx + Let's Encrypt on the team VPS, container
+  on `127.0.0.1:3100`). Details: `docs/generated/0004-vps-deployment.md`, [DEPLOY.md](DEPLOY.md).
+- **Push to `release` = deploy.** The VPS checks `origin/release` every 30 s, runs
+  `npm ci && npm test` in a container, builds the image, swaps the container and rolls back if
+  `/health` fails. Every deploy restarts the process and wipes all nights in memory. `main` is
+  for integration; fast-forward `release` to `main` to ship.
+- `npm ci` needs `package-lock.json`: keep it committed even though there are no dependencies.
+- After the deadline: `touch /var/lib/byte-city/freeze` on the VPS. Never deploy after it.
+- Runtime secrets (the LLM API key) go in `/etc/byte-city.env` on the VPS, never in the repo.
+
 ## Commands
 
 ```bash

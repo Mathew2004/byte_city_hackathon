@@ -71,7 +71,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   process.on('uncaughtException', (e) => log('error', 'uncaught exception', { error: e && e.stack }));
   process.on('unhandledRejection', (e) => log('error', 'unhandled rejection', { error: e && (e.stack || String(e)) }));
 
-  const compiler = createCompiler({ env: process.env, log });
+  const compiler = createCompiler({ env: process.env, log: (msg) => log('info', msg) });
   const engine = createEngine({ compiler, log });
   const server = createServer({ engine });
   // Stay open longer than any proxy in front of us, so it never reuses a closed connection.

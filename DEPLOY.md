@@ -13,6 +13,23 @@ The service keeps every night in memory, so the hosting rules below are not opti
    off auto-deploy from GitHub before the deadline; a redeploy after it scores zero.
 5. Region close to Bangladesh if there is a choice (Singapore).
 
+## Where it runs
+
+The team VPS serves **https://byte-city.shirshen.me**. Pushing to the `release` branch deploys:
+`deploy/deploy.sh` (run every 30 s by a systemd timer) runs `npm ci && npm test`, builds the
+image, swaps the container and rolls back if `/health` fails. See
+`docs/generated/0004-vps-deployment.md`.
+
+Checklist for this setup:
+
+- Put the LLM key in `/etc/byte-city.env` on the VPS (`ANTHROPIC_API_KEY=...`), then redeploy
+  (`deploy.sh --force`) so the container picks it up.
+- **Cloudflare:** set the DNS record to "DNS only" (grey cloud), or make sure Bot Fight Mode and
+  WAF challenges are off. A challenge page answered to the grader fails every check.
+- After the last deploy before 10:00 PM: `touch /var/lib/byte-city/freeze`, and do not push to
+  `release` again. Every deploy restarts the process and wipes the nights in memory.
+- The container must keep running until 14 Dec 10:00 PM: no reboots, no `docker restart`.
+
 ## Build and run
 
 The Dockerfile needs nothing else:
