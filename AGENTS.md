@@ -37,8 +37,8 @@ questions you settled), **Tests** (what is covered, commands run, results), **De
 
 ## Delivery order (time-boxed; always keep `main` deployable)
 
-1. **Deploy now**: the current template (`/health`) on the chosen host with public HTTPS. Confirm
-   `curl https://<host>/health` returns `{"status":"ok"}`. Every later step redeploys.
+1. **Deployed**: https://byte-city.shirshen.me/health already serves the template from the
+   `release` branch (see Deployment). Ship each working step by updating `release`.
 2. **Night 0 replay test** (`tests/night0.test.js`): send every delivery of
    `problem_set/Night_Watch_Night_0.json` to the app and compare status and body field by field
    (ignore `explanation`). Out-of-order waves must be sent concurrently. This is the acceptance test.
@@ -164,6 +164,25 @@ docs/generated/     one note per iteration.
 | Unreadable production stack traces | bundle not minified, `--keep-names` | `package.json` |
 | Secrets or local files in the image | allowlist `.dockerignore` | `.dockerignore` |
 | Container runs as root | `USER 65534`, read-only, no capabilities (compose) | `Dockerfile`, `compose.yaml` |
+
+## Deployment (live)
+
+- Production: **https://byte-city.shirshen.me** (Cloudflare proxy, then nginx + Let's Encrypt on
+  the VPS, then the container on `127.0.0.1:3100`).
+- **Push to `release` = deploy.** The VPS checks `origin/release` every 30 s
+  (`deploy/byte-city-deploy.timer`), runs `npm test` in a container, builds the image, swaps the
+  container (1-2 s gap, in-memory nights are lost) and rolls back if `/health` fails. `main` is
+  for integration; merge or fast-forward `main` into `release` to ship.
+- GitHub Actions (`ci.yml`) also runs on `release`, but the VPS deploys on its own tests; it does
+  not wait for Actions.
+- Never deploy after the submission deadline. Freeze: `touch /var/lib/byte-city/freeze` on the VPS.
+- Runtime secrets (e.g. an LLM API key) go in `/etc/byte-city.env` on the VPS (root, 600), never
+  in the repo. Add each new variable to `src/config.js`.
+- Files: `deploy/deploy.sh`, `deploy/byte-city-deploy.{service,timer}`, `deploy/nginx-byte-city.conf`.
+  Change them in the repo, then copy to the VPS (the script itself updates with each deploy).
+- Debug: `journalctl -u byte-city-deploy -f`, `docker logs -f byte-city`,
+  `/var/log/nginx/byte-city.access.log` (nginx sends its `$request_id` as `X-Request-Id`, so nginx
+  and app lines share an id).
 
 ## Database (dormant for the contest)
 
