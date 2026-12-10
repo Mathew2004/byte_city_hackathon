@@ -5,3 +5,7 @@ node_modules/
 logs/
 *.log
 .claude/settings.local.json
+
+# Build and coverage output
+dist/
+coverage/
