@@ -73,8 +73,8 @@ wrong rule silently gives wrong decisions all night. So the model is boxed in on
 3. **Every answer is checked.** `src/compiler/postcheck.js` rejects any answer that uses a fact
    or a feature window not in the keyword table, an unknown operator, a wrong value type, or a
    quoted string that was not in the text.
-4. **Two models race.** A primary model (Claude Sonnet) and a faster backup (Claude Haiku) are
-   called side by side. The primary's valid answer wins; the backup is used if the primary fails
+4. **Two calls race.** A primary and a backup call, both Claude Haiku 5.5 at low effort, are
+   made side by side. The primary's valid answer wins; the backup is used if the primary fails
    or is still silent after a soft deadline.
 5. **A deterministic parser is always there.** `src/compiler/heuristic.js` understands the desk's
    wording without any model. It is used instantly while the model is still thinking, and as the

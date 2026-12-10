@@ -21,8 +21,8 @@ Nothing else goes to the model: no events, no customer data.
 | Setting | In production |
 |---|---|
 | Provider | OpenRouter (an Anthropic API key is also supported) |
-| Primary model | Claude Sonnet 5.5 |
-| Backup model | Claude Haiku 5.5 |
+| Primary model | Claude Haiku 5.5, low effort |
+| Backup model | Claude Haiku 5.5, low effort (a second, independent call) |
 | Fallback | our own deterministic parser, no model |
 
 The API key lives only in `/etc/byte-city.env` on the server. It is never in the repository and
