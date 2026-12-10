@@ -2,6 +2,7 @@
 
 Real-time fraud rule engine for the BYTE CITY AI Hackathon (RUET CSE Fest 2K27), Mission 01.
 The problem is summarized in [PROBLEM.md](PROBLEM.md); the official documents are in `problem_set/`.
+How we built and tested it: [docs/](docs/README.md).
 
 ```
 GET  /health  ->  200 {"status":"ok"}
