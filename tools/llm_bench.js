@@ -3,7 +3,7 @@
 // Prints every text whose translation differs from its label, then accuracy and latency.
 import { isDeepStrictEqual } from 'node:util';
 import { createCompiler } from '../src/compiler/index.js';
-import { CORPUS } from '../tests/rule_corpus.js';
+import { CORPUS, canonical } from '../tests/rule_corpus.js';
 
 const parallel = Number(process.argv[2]) || 8;
 const logs = [];
@@ -25,11 +25,13 @@ async function worker() {
 }
 await Promise.all(Array.from({ length: parallel }, worker));
 
+// canonical() ignores how an undefined fact is named, so labels and translations compare fairly.
+const same = (a, b) => isDeepStrictEqual(canonical(a), canonical(b));
 let exact = 0;
 let quickExact = 0;
 for (const { item, got, quick } of results) {
-  if (isDeepStrictEqual(quick, item.expected)) quickExact += 1;
-  if (isDeepStrictEqual(got, item.expected)) { exact += 1; continue; }
+  if (quick && same(quick, item.expected)) quickExact += 1;
+  if (got && same(got, item.expected)) { exact += 1; continue; }
   console.log(`\nMISMATCH: ${item.text}\n  expected ${JSON.stringify(item.expected)}\n  got      ${JSON.stringify(got)}`);
 }
 const times = results.map((r) => r.ms).sort((a, b) => a - b);
